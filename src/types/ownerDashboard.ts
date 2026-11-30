@@ -4,6 +4,7 @@ export type DashboardDateRange = {
   start: string;
   end: string;
   label: string;
+  preset?: string;
 };
 
 export type DashboardKpiMetric = {

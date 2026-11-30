@@ -1,4 +1,4 @@
-import type { OwnerDashboardViewModel } from "@/types/ownerDashboard";
+import type { DashboardDateRange, OwnerDashboardViewModel } from "@/types/ownerDashboard";
 import { currentMonthDateRange } from "@/lib/data/owner/ownerDateRange";
 
 function greetingForHour(): string {
@@ -8,8 +8,23 @@ function greetingForHour(): string {
   return "Good evening";
 }
 
-export function emptyOwnerDashboard(displayName?: string): OwnerDashboardViewModel {
+function shortBranchLabel(name: string): string {
+  return name.replace(/^NVSU\s+/i, "").trim() || name;
+}
+
+export type OwnerDashboardBranchScope = {
+  branchId: string;
+  branchName: string;
+  branchCode: string;
+} | null;
+
+export function emptyOwnerDashboard(
+  displayName?: string,
+  branchScope?: OwnerDashboardBranchScope,
+  dateRange: DashboardDateRange = currentMonthDateRange(),
+): OwnerDashboardViewModel {
   const name = displayName?.trim() ? displayName : "Owner";
+  const branchLabel = branchScope ? shortBranchLabel(branchScope.branchName) : null;
   const neutralKpi = (id: string, label: string, format: "currency" | "count") => ({
     id,
     label,
@@ -21,9 +36,13 @@ export function emptyOwnerDashboard(displayName?: string): OwnerDashboardViewMod
   });
 
   return {
-    greeting: `${greetingForHour()}, ${name}!`,
-    subtitle: "Performance across all branches.",
-    dateRange: currentMonthDateRange(),
+    greeting: branchLabel
+      ? `${greetingForHour()}, ${name}! — ${branchLabel}`
+      : `${greetingForHour()}, ${name}!`,
+    subtitle: branchLabel
+      ? `Performance at the ${branchLabel} branch.`
+      : "Performance across all branches.",
+    dateRange,
     kpis: [
       neutralKpi("gross", "Gross Sales", "currency"),
       neutralKpi("net", "Net Sales", "currency"),
@@ -40,7 +59,10 @@ export function emptyOwnerDashboard(displayName?: string): OwnerDashboardViewMod
     recentTransactions: [],
     recentExpenses: [],
     overviewStats: [
-      { label: "Open jobs (all branches)", value: "0" },
+      {
+        label: branchLabel ? `Open jobs (${branchLabel})` : "Open jobs (all branches)",
+        value: "0",
+      },
       { label: "Low-stock SKUs", value: "0" },
       { label: "Active branches", value: "0" },
       { label: "Recorded payments", value: "0" },

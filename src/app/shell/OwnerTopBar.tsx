@@ -24,7 +24,11 @@ export function OwnerTopBar({ onSignOut }: { onSignOut: () => void }) {
             </span>
             {onAnalytics ? (
               <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-white/90">
-                All branches
+                {ownerSelectedBranchId
+                  ? shortBranchName(
+                      branches.find((b) => b.id === ownerSelectedBranchId)?.name ?? "Branch",
+                    )
+                  : "All branches"}
               </span>
             ) : needsOpsBranch ? (
               <span className="rounded-full border border-nehemiah-gold/50 bg-nehemiah-gold/15 px-3 py-1 text-xs font-medium text-nehemiah-gold-light">
@@ -34,19 +38,31 @@ export function OwnerTopBar({ onSignOut }: { onSignOut: () => void }) {
           </div>
           <p className="mt-2 text-sm text-white/65 lg:max-w-xl">
             {onAnalytics ? (
-              <>
-                Comparing{" "}
-                <span className="font-medium text-white">
-                  {branches.map((b) => shortBranchName(b.name)).join(" & ") || "branches"}
-                </span>
-                .{" "}
-                <Link
-                  to="/owner/branches"
-                  className="font-semibold text-nehemiah-gold hover:text-nehemiah-gold-light"
-                >
-                  Branch details
-                </Link>
-              </>
+              ownerSelectedBranchId ? (
+                <>
+                  Dashboard scoped to{" "}
+                  <span className="font-medium text-white">
+                    {shortBranchName(
+                      branches.find((b) => b.id === ownerSelectedBranchId)?.name ?? "branch",
+                    )}
+                  </span>
+                  . Pick <span className="text-white/80">None</span> to compare all branches.
+                </>
+              ) : (
+                <>
+                  Comparing{" "}
+                  <span className="font-medium text-white">
+                    {branches.map((b) => shortBranchName(b.name)).join(" & ") || "branches"}
+                  </span>
+                  .{" "}
+                  <Link
+                    to="/owner/branches"
+                    className="font-semibold text-nehemiah-gold hover:text-nehemiah-gold-light"
+                  >
+                    Branch details
+                  </Link>
+                </>
+              )
             ) : needsOpsBranch ? (
               "POS and jobs use the active branch selected on the right."
             ) : (

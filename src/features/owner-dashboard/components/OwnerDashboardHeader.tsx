@@ -1,11 +1,14 @@
 import type { DashboardDateRange } from "@/types/ownerDashboard";
+import { DashboardPeriodPicker } from "@/features/owner-dashboard/components/DashboardPeriodPicker";
 
 export function OwnerDashboardHeader({
   dateRange,
   displayName,
+  onPeriodChange,
 }: {
   dateRange: DashboardDateRange;
   displayName: string;
+  onPeriodChange: (next: DashboardDateRange) => void;
 }) {
   return (
     <header className="border-b border-slate-200/60 bg-white/70 px-4 py-4 backdrop-blur-sm sm:px-6">
@@ -22,10 +25,7 @@ export function OwnerDashboardHeader({
             Welcome back, <span className="font-medium capitalize text-nehemiah-text">{displayName}</span>
           </p>
         </div>
-        <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-nehemiah-text shadow-sm">
-          <span className="text-nehemiah-text-muted">Period</span>
-          <span className="max-w-[14rem] truncate">{dateRange.label}</span>
-        </div>
+        <DashboardPeriodPicker value={dateRange} onChange={onPeriodChange} />
       </div>
     </header>
   );

@@ -13,23 +13,31 @@ import { MetricKpiCard } from "@/features/owner-dashboard/components/MetricKpiCa
 import { OwnerDashboardHeader } from "@/features/owner-dashboard/components/OwnerDashboardHeader";
 import { OwnerWelcomeBanner } from "@/features/owner-dashboard/components/OwnerWelcomeBanner";
 import { SalesTrendPanel } from "@/features/owner-dashboard/components/SalesTrendPanel";
+import { useDashboardPeriod } from "@/features/owner-dashboard/hooks/useDashboardPeriod";
 import { useOwnerDashboardData } from "@/features/owner-dashboard/hooks/useOwnerDashboardData";
 import { LowStockAlertBanner } from "@/components/phase2/LowStockAlertBanner";
 
 const OWNER_ROOT = "flex min-h-full flex-col bg-nehemiah-workspace";
 
 export function OwnerDashboardPage() {
-  const { session } = useAuth();
+  const { session, ownerSelectedBranchId } = useAuth();
   const [tab, setTab] = useState<TabKey>("services");
-
   const displayName = session?.email?.split("@")[0]?.replace(/\./g, " ") ?? "Owner";
-  const loadState = useOwnerDashboardData(displayName);
+  const [period, setPeriod] = useDashboardPeriod();
+  const loadState = useOwnerDashboardData(displayName, period);
 
   return (
     <Phase1PageLayout showHeader={false} rootClassName={OWNER_ROOT}>
       {loadState.status === "loading" ? (
         <div className="p-6">
-          <Phase1Loading label="Loading dashboard" sublabel="KPIs and branch performance" />
+          <Phase1Loading
+            label="Loading dashboard"
+            sublabel={
+              ownerSelectedBranchId
+                ? "Branch-specific KPIs and activity"
+                : "KPIs and branch performance"
+            }
+          />
         </div>
       ) : null}
 
@@ -41,7 +49,11 @@ export function OwnerDashboardPage() {
 
       {loadState.status === "ready" ? (
         <>
-          <OwnerDashboardHeader dateRange={loadState.data.dateRange} displayName={displayName} />
+          <OwnerDashboardHeader
+            dateRange={period}
+            displayName={displayName}
+            onPeriodChange={setPeriod}
+          />
 
           <div className="flex min-h-0 flex-1 flex-col xl:flex-row">
             <div className="min-w-0 flex-1 space-y-4 overflow-y-auto p-3 sm:space-y-6 sm:p-6">

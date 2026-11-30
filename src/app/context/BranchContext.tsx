@@ -26,6 +26,16 @@ export function BranchProvider({ children }: { children: ReactNode }) {
         names.length > 0 ? `All branches (${names.join(" · ")})` : "All branches";
 
       if (isOwnerAnalyticsRoute(location.pathname)) {
+        if (ownerSelectedBranchId) {
+          const branch = branches.find((b) => b.id === ownerSelectedBranchId) ?? null;
+          return {
+            activeBranchId: branch?.id ?? ownerSelectedBranchId,
+            activeBranchLabel: branch
+              ? `Dashboard · ${branch.name.replace(/^NVSU\s+/i, "").trim() || branch.name}`
+              : "Single branch",
+            scopeMode: "single_branch",
+          };
+        }
         return {
           activeBranchId: null,
           activeBranchLabel: allLabel,

@@ -1,16 +1,67 @@
 import { getRelationalSupabase } from "@/lib/supabase/relationalClient";
 import { fetchOwnerBranchSummary } from "@/lib/data/ownerBranchSummary";
-import { emptyOwnerDashboard } from "@/lib/data/owner/ownerDashboardDefaults";
-import { currentMonthLabel } from "@/lib/data/owner/ownerDateRange";
+import {
+  emptyOwnerDashboard,
+  type OwnerDashboardBranchScope,
+} from "@/lib/data/owner/ownerDashboardDefaults";
+import {
+  currentMonthDateRange,
+  currentMonthLabel,
+  periodBounds,
+} from "@/lib/data/owner/ownerDateRange";
+import type { DashboardDateRange } from "@/types/ownerDashboard";
 import type { OwnerDashboardViewModel } from "@/types/ownerDashboard";
 import type { OwnerFinanceViewModel } from "@/types/ownerFinance";
 import type { BranchInventorySnapshot, InventoryStockRow } from "@/types/ownerInventory";
 import type { OwnerProductsViewModel } from "@/types/ownerProducts";
 import type { OwnerServicesViewModel } from "@/types/ownerServices";
 
-type RpcClient = {
-  rpc: (fn: string) => Promise<{ data: unknown; error: { message: string } | null }>;
-};
+type SupabaseClient = ReturnType<typeof getRelationalSupabase>;
+
+async function loadPeriodKpis(
+  supabase: SupabaseClient,
+  range: DashboardDateRange,
+  branchId: string | null,
+) {
+  const { startAt, endAt, startDate, endDate } = periodBounds(range);
+  let ordersQ = supabase
+    .from("orders")
+    .select("total", { count: "exact" })
+    .gte("created_at", startAt)
+    .lte("created_at", endAt);
+  let expQ = supabase
+    .from("expenses")
+    .select("amount")
+    .eq("status", "posted")
+    .gte("expense_date", startDate)
+    .lte("expense_date", endDate);
+  if (branchId) {
+    ordersQ = ordersQ.eq("branch_id", branchId);
+    expQ = expQ.eq("branch_id", branchId);
+  }
+  const [{ data: orders, count: txCount }, { data: exps }] = await Promise.all([ordersQ, expQ]);
+  const gross = (orders ?? []).reduce((s, o) => s + Number(o.total), 0);
+  const expenses = (exps ?? []).reduce((s, e) => s + Number(e.amount), 0);
+  const tx = txCount ?? orders?.length ?? 0;
+  const net = Math.max(gross - expenses, 0);
+  return { gross, expenses, tx, net };
+}
+
+async function paymentTotalInPeriod(
+  supabase: SupabaseClient,
+  range: DashboardDateRange,
+  branchId?: string,
+) {
+  const { startAt, endAt } = periodBounds(range);
+  let q = supabase
+    .from("payments")
+    .select("amount")
+    .gte("created_at", startAt)
+    .lte("created_at", endAt);
+  if (branchId) q = q.eq("branch_id", branchId);
+  const { data } = await q;
+  return (data ?? []).reduce((s, p) => s + Number(p.amount), 0);
+}
 
 function stockStatus(qty: number, reorder: number): InventoryStockRow["status"] {
   if (qty <= reorder * 0.5) return "critical";
@@ -29,85 +80,125 @@ async function branchOptions() {
 
 export async function fetchOwnerDashboardLive(
   displayName?: string,
+  branchScope?: OwnerDashboardBranchScope,
+  dateRange: DashboardDateRange = currentMonthDateRange(),
 ): Promise<{ data: OwnerDashboardViewModel; branchesLive: boolean }> {
-  const base = emptyOwnerDashboard(displayName);
+  const base = emptyOwnerDashboard(displayName, branchScope ?? null, dateRange);
   const supabase = getRelationalSupabase();
+  const branchId = branchScope?.branchId ?? null;
+  const branchShort = branchScope?.branchName.replace(/^NVSU\s+/i, "").trim();
+  const { startAt, endAt, startDate, endDate } = periodBounds(dateRange);
   let branchesLive = false;
 
-  const kpiResult = await (supabase as unknown as RpcClient).rpc("owner_dashboard_kpis");
-  if (!kpiResult.error && kpiResult.data) {
-    const k = kpiResult.data as {
-      gross_sales?: number;
-      expense_total?: number;
-      order_count?: number;
-      net_sales?: number;
-    };
-    const gross = Number(k.gross_sales ?? 0);
-    const expenses = Number(k.expense_total ?? 0);
-    const tx = Number(k.order_count ?? 0);
-    const net = Number(k.net_sales ?? Math.max(gross - expenses, 0));
-    base.kpis = base.kpis.map((row) => {
-      if (row.id === "gross") return { ...row, value: gross };
-      if (row.id === "expenses") return { ...row, value: expenses };
-      if (row.id === "net") return { ...row, value: net };
-      if (row.id === "profit") return { ...row, value: Math.max(gross - expenses, 0) };
-      if (row.id === "tx") return { ...row, value: tx };
-      return row;
-    });
+  let scopedBranchRow: Awaited<ReturnType<typeof fetchOwnerBranchSummary>>[number] | null =
+    null;
+  const allBranchRows = await fetchOwnerBranchSummary().catch(() => []);
+  const branchRows = branchId
+    ? allBranchRows.filter((r) => r.branchId === branchId)
+    : allBranchRows;
+  if (branchId && branchRows[0]) {
+    scopedBranchRow = branchRows[0];
   }
 
-  const branchRows = await fetchOwnerBranchSummary().catch(() => []);
+  const periodKpis = await loadPeriodKpis(supabase, dateRange, branchId);
+  base.kpis = base.kpis.map((row) => {
+    if (row.id === "gross") return { ...row, value: periodKpis.gross };
+    if (row.id === "expenses") return { ...row, value: periodKpis.expenses };
+    if (row.id === "net") return { ...row, value: periodKpis.net };
+    if (row.id === "profit") return { ...row, value: periodKpis.net };
+    if (row.id === "tx") return { ...row, value: periodKpis.tx };
+    return row;
+  });
+
   if (branchRows.length > 0) {
     branchesLive = true;
-    const totalPayments = branchRows.reduce((s, r) => s + r.paymentTotal, 0);
-    base.branches = branchRows.map((r) => ({
+    const periodRevenues = await Promise.all(
+      branchRows.map((r) => paymentTotalInPeriod(supabase, dateRange, r.branchId)),
+    );
+    const totalPayments = periodRevenues.reduce((s, n) => s + n, 0);
+    base.branches = branchRows.map((r, i) => ({
       branchCode: r.branchCode,
       name: r.branchName,
       locationLabel: r.locationLabel,
       status: "operational" as const,
-      revenue: r.paymentTotal,
+      revenue: periodRevenues[i] ?? 0,
       sharePercent:
-        totalPayments > 0 ? Math.round((r.paymentTotal / totalPayments) * 100) : 0,
+        totalPayments > 0
+          ? Math.round(((periodRevenues[i] ?? 0) / totalPayments) * 100)
+          : branchId
+            ? 100
+            : 0,
     }));
     base.lowStockCount = branchRows.reduce((s, r) => s + r.lowStockCount, 0);
-    base.overviewStats = [
-      { label: "Open jobs (all branches)", value: String(branchRows.reduce((s, r) => s + r.openJobs, 0)) },
-      { label: "Low-stock SKUs", value: String(base.lowStockCount) },
-      { label: "Active branches", value: String(branchRows.length) },
-      {
-        label: "Recorded payments",
-        value: formatPhpShort(branchRows.reduce((s, r) => s + r.paymentTotal, 0)),
-      },
-    ];
+    if (branchId && scopedBranchRow) {
+      base.overviewStats = [
+        {
+          label: branchShort ? `Open jobs (${branchShort})` : "Open jobs",
+          value: String(scopedBranchRow.openJobs),
+        },
+        { label: "Low-stock SKUs", value: String(scopedBranchRow.lowStockCount) },
+        {
+          label: "Payments in period",
+          value: formatPhpShort(await paymentTotalInPeriod(supabase, dateRange, branchId!)),
+        },
+        { label: "Gross sales", value: formatPhpShort(periodKpis.gross) },
+      ];
+    } else {
+      base.overviewStats = [
+        {
+          label: "Open jobs (all branches)",
+          value: String(branchRows.reduce((s, r) => s + r.openJobs, 0)),
+        },
+        { label: "Low-stock SKUs", value: String(base.lowStockCount) },
+        { label: "Active branches", value: String(branchRows.length) },
+        {
+          label: "Payments in period",
+          value: formatPhpShort(totalPayments),
+        },
+      ];
+    }
     if (base.lowStockCount > 0) {
+      const scopeNote = branchShort ? ` at ${branchShort}` : "";
       base.alerts = [
         {
           id: "low-stock",
           tone: "warning",
           title: "Low stock",
-          detail: `${base.lowStockCount} SKU rows at or below reorder level.`,
+          detail: `${base.lowStockCount} SKU rows at or below reorder level${scopeNote}.`,
         },
       ];
     }
   }
 
+  let paymentsQuery = supabase
+    .from("payments")
+    .select("reference, channel, amount, created_at, branches(code)")
+    .gte("created_at", startAt)
+    .lte("created_at", endAt)
+    .order("created_at", { ascending: false })
+    .limit(8);
+  let expensesQuery = supabase
+    .from("expenses")
+    .select("id, expense_date, category, amount, status, branches(code)")
+    .gte("expense_date", startDate)
+    .lte("expense_date", endDate)
+    .order("expense_date", { ascending: false })
+    .limit(8);
+  let lowStockQuery = supabase
+    .from("branch_stock")
+    .select("qty_on_hand, branch_id, branches(code), inventory_items(sku, name, reorder_level)")
+    .limit(200);
+
+  if (branchId) {
+    paymentsQuery = paymentsQuery.eq("branch_id", branchId);
+    expensesQuery = expensesQuery.eq("branch_id", branchId);
+    lowStockQuery = lowStockQuery.eq("branch_id", branchId);
+  }
+
   const [payments, expenses, lowStock, products] = await Promise.all([
-    supabase
-      .from("payments")
-      .select("reference, channel, amount, created_at, branches(code)")
-      .order("created_at", { ascending: false })
-      .limit(8),
-    supabase
-      .from("expenses")
-      .select("id, expense_date, category, amount, status, branches(code)")
-      .order("expense_date", { ascending: false })
-      .limit(8),
-    supabase
-      .from("branch_stock")
-      .select(
-        "qty_on_hand, branches(code), inventory_items(sku, name, reorder_level)",
-      )
-      .limit(200),
+    paymentsQuery,
+    expensesQuery,
+    lowStockQuery,
     supabase
       .from("products")
       .select("sku, name, base_price, inventory_item_id")
@@ -174,12 +265,41 @@ export async function fetchOwnerDashboardLive(
     });
   base.lowStockItems = lowRows;
 
-  const { data: productLines } = await supabase
-    .from("order_lines")
-    .select("product_id, quantity, line_total")
-    .eq("line_type", "product");
+  let productLines: { product_id: string | null; quantity: number; line_total: number }[] = [];
+  if (branchId) {
+    const { data: branchOrders } = await supabase
+      .from("orders")
+      .select("id")
+      .eq("branch_id", branchId)
+      .gte("created_at", startAt)
+      .lte("created_at", endAt);
+    const orderIds = (branchOrders ?? []).map((o) => o.id);
+    if (orderIds.length > 0) {
+      const { data: lines } = await supabase
+        .from("order_lines")
+        .select("product_id, quantity, line_total")
+        .eq("line_type", "product")
+        .in("order_id", orderIds);
+      productLines = lines ?? [];
+    }
+  } else {
+    const { data: periodOrders } = await supabase
+      .from("orders")
+      .select("id")
+      .gte("created_at", startAt)
+      .lte("created_at", endAt);
+    const orderIds = (periodOrders ?? []).map((o) => o.id);
+    if (orderIds.length > 0) {
+      const { data: lines } = await supabase
+        .from("order_lines")
+        .select("product_id, quantity, line_total")
+        .eq("line_type", "product")
+        .in("order_id", orderIds);
+      productLines = lines ?? [];
+    }
+  }
   const sold = new Map<string, { units: number; revenue: number }>();
-  for (const line of productLines ?? []) {
+  for (const line of productLines) {
     if (!line.product_id) continue;
     const cur = sold.get(line.product_id) ?? { units: 0, revenue: 0 };
     cur.units += Number(line.quantity);
