@@ -9,7 +9,7 @@ const REASON_COPY: Record<AccessDenialReason, string> = {
   unauthenticated: "You must sign in to continue.",
   wrong_role: "This area is for a different role. Super Admin uses /owner; branch admin uses /admin; staff uses /staff.",
   owner_branch_required:
-    "Super Admin must pick an operational branch (Bayombong or Bambang) in the scope bar before POS, jobs, or branch admin tools.",
+    "Choose Bayombong or Bambang in the Operational branch bar at the top, then open POS or Job Orders again. Services & materials does not require a branch.",
   staff_permission_required:
     "Your staff account does not have permission for this operation. Ask your branch admin to enable POS or jobs on your membership.",
   no_active_membership:

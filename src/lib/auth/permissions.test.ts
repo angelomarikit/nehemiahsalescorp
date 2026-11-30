@@ -74,12 +74,17 @@ describe("evaluateRouteAccess", () => {
     expect(check("/owner/dashboard", ownerSession)).toEqual({ allowed: true });
   });
 
-  it("requires owner branch selection for admin and shared ops", () => {
+  it("requires owner branch selection for admin and shared ops (except catalog)", () => {
     expect(check("/admin/dashboard", ownerSession)).toEqual({
       allowed: false,
       reason: "owner_branch_required",
     });
+    expect(check("/pos", ownerSession)).toEqual({
+      allowed: false,
+      reason: "owner_branch_required",
+    });
     expect(check("/pos", ownerSession, "branch-bay")).toEqual({ allowed: true });
+    expect(check("/services", ownerSession)).toEqual({ allowed: true });
   });
 
   it("denies staff on owner and admin zones", () => {

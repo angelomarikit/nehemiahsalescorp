@@ -33,7 +33,7 @@ export const OWNER_SIDEBAR_NAV: OwnerNavSection[] = [
     hint: "Select an operational branch in the bar above",
     items: [
       { label: "Point of Sale", to: "/pos", pageId: "1.17", operational: true },
-      { label: "Services & materials", to: "/services", pageId: "1.13", operational: true },
+      { label: "Services & materials", to: "/services", pageId: "1.13" },
       { label: "Job Orders", to: "/jobs", pageId: "1.18", operational: true },
     ],
   },

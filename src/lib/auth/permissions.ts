@@ -83,6 +83,9 @@ export function evaluateRouteAccess(input: RouteAccessInput): {
       return { allowed: true };
     }
     if (zone === "admin" || zone === "shared_ops") {
+      if (zone === "shared_ops" && pathname === "/services") {
+        return { allowed: true };
+      }
       if (!ownerSelectedBranchId) {
         return { allowed: false, reason: "owner_branch_required" };
       }
