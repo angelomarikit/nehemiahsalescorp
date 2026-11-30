@@ -78,23 +78,22 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-full bg-nehemiah-workspace">
-      <aside className="hidden w-[min(420px,38vw)] flex-col justify-between border-r border-nehemiah-gold/20 bg-nehemiah-navy p-10 text-white lg:flex">
-        <div>
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-nehemiah-gold text-sm font-bold text-nehemiah-navy">
-            NSS
-          </div>
-          <h1 className="mt-6 text-2xl font-semibold leading-tight">Nehemiah Sales</h1>
-          <p className="text-slate-300">&amp; Services Corporation</p>
-          <p className="mt-4 text-sm text-slate-400">
-            Printing &amp; supplies management for NVSU branches and beyond.
-          </p>
-        </div>
-        <p className="text-xs text-slate-500">Authorized personnel only</p>
-      </aside>
+    <div className="relative flex min-h-full min-h-screen w-full overflow-hidden">
+      <div
+        className="pointer-events-none absolute inset-0 bg-[url('/brand/login-hero.jpg')] bg-cover bg-[center_30%] bg-no-repeat sm:bg-[center_40%]"
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/90 via-black/55 to-black/25 sm:from-black/85 sm:via-black/45 sm:to-transparent"
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute inset-0 bg-black/40 sm:bg-transparent sm:bg-gradient-to-t sm:from-black/60 sm:via-transparent sm:to-transparent"
+        aria-hidden
+      />
 
-      <main className="flex flex-1 items-center justify-center p-6">
-        <div className="w-full max-w-md rounded-2xl border border-nehemiah-border bg-white p-8 shadow-sm">
+      <main className="relative z-10 flex w-full flex-1 items-center justify-center p-4 sm:p-6 lg:justify-start lg:pl-[max(1.5rem,6vw)] xl:pl-[max(2rem,10vw)]">
+        <div className="w-full max-w-md rounded-2xl border border-nehemiah-gold/25 bg-white/95 p-8 shadow-2xl shadow-black/40 backdrop-blur-sm">
           <p className="text-xs font-medium uppercase tracking-wide text-nehemiah-gold">
             Sign in
           </p>
@@ -170,6 +169,10 @@ export function LoginPage() {
           </p>
         </div>
       </main>
+
+      <p className="absolute bottom-3 left-0 right-0 z-10 text-center text-[10px] font-medium uppercase tracking-wider text-white/50 sm:left-auto sm:right-6 sm:text-right">
+        Authorized personnel only
+      </p>
     </div>
   );
 }
