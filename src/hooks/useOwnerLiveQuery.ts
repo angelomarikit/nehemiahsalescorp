@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
+import { MSG_LOAD_FAILED } from "@/lib/copy/userFacing";
 
 export type OwnerLiveState<T> =
   | { status: "loading" }
@@ -16,7 +17,7 @@ export function useOwnerLiveQuery<T>(
     if (!isSupabaseConfigured()) {
       setState({
         status: "error",
-        message: "Supabase is not configured. Add .env.local to load live data.",
+        message: MSG_LOAD_FAILED,
       });
       return;
     }

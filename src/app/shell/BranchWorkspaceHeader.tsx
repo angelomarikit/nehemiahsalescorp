@@ -2,7 +2,7 @@ import { useAuth } from "@/app/context/AuthContext";
 import { useBranch } from "@/app/context/BranchContext";
 
 export function BranchWorkspaceHeader() {
-  const { session, authError, isConfigured } = useAuth();
+  const { session, authError } = useAuth();
   const { activeBranchLabel, scopeMode } = useBranch();
 
   const roleTitle = session?.isOwner
@@ -28,13 +28,6 @@ export function BranchWorkspaceHeader() {
           </p>
         </div>
       </div>
-
-      {!isConfigured ? (
-        <p className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
-          Supabase is not configured. Add <code className="text-xs">.env.local</code> from{" "}
-          <code className="text-xs">.env.example</code> before live auth.
-        </p>
-      ) : null}
 
       {authError ? (
         <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">{authError}</p>

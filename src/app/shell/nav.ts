@@ -7,18 +7,26 @@ export type NavItem = {
   pageId?: string;
 };
 
-function sharedNavForStaff(session: AuthSessionState): NavItem[] {
+function staffPrimaryNav(session: AuthSessionState): NavItem[] {
   const staff = session.memberships.find((m) => m.role === "staff" && m.isActive);
   if (!staff) {
-    return [];
+    return staffNav;
   }
+
   const items: NavItem[] = [];
   if (staff.permissions.pos) {
     items.push({ label: "POS", to: "/pos", pageId: "1.17" });
   }
+  items.push({ label: "Dashboard", to: "/staff/dashboard", pageId: "1.27" });
   if (staff.permissions.jobs) {
     items.push({ label: "Jobs", to: "/jobs", pageId: "1.18" });
   }
+  items.push(
+    { label: "Services", to: "/services", pageId: "1.13" },
+    { label: "Inventory", to: "/staff/inventory", pageId: "1.28" },
+    { label: "Catalog links", to: "/staff/products", pageId: "1.29" },
+    { label: "Settings", to: "/staff/settings", pageId: "1.31" },
+  );
   return items;
 }
 
@@ -33,10 +41,15 @@ export function navigationForSession(session: AuthSessionState): NavItem[] {
   }
 
   if (primary.role === "branch_admin") {
-    return [...adminNav, ...sharedNavForStaff(session)];
+    const staff = session.memberships.find((m) => m.role === "staff" && m.isActive);
+    const tail: NavItem[] = [];
+    if (staff?.permissions.jobs) {
+      tail.push({ label: "Jobs", to: "/jobs", pageId: "1.18" });
+    }
+    return [...adminNav, ...tail];
   }
 
-  return [...sharedNavForStaff(session), ...staffNav];
+  return staffPrimaryNav(session);
 }
 
 const ownerNav: NavItem[] = [
@@ -65,9 +78,11 @@ const adminNav: NavItem[] = [
   { label: "Settings", to: "/admin/settings", pageId: "1.26" },
 ];
 
+/** Fallback when no active staff membership row (should not happen in production). */
 const staffNav: NavItem[] = [
-  { label: "Services", to: "/services", pageId: "1.13" },
+  { label: "POS", to: "/pos", pageId: "1.17" },
   { label: "Dashboard", to: "/staff/dashboard", pageId: "1.27" },
+  { label: "Services", to: "/services", pageId: "1.13" },
   { label: "Inventory", to: "/staff/inventory", pageId: "1.28" },
   { label: "Catalog links", to: "/staff/products", pageId: "1.29" },
   { label: "Settings", to: "/staff/settings", pageId: "1.31" },

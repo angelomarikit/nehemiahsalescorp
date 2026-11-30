@@ -92,3 +92,32 @@ export async function fetchServiceConsumables(serviceId: string) {
   if (error) throw new Error(error.message);
   return (data ?? []) as unknown as ServiceConsumableRow[];
 }
+
+export type ProductConsumableRow = {
+  id: string;
+  inventory_item_id: string;
+  qty_per_unit: number;
+  inventory_items: { sku: string; name: string; unit: string } | null;
+};
+
+export async function replaceProductConsumables(
+  productId: string,
+  items: { inventory_item_id: string; qty_per_unit: number }[],
+): Promise<{ error: string | null }> {
+  const { error } = await rpc().rpc("replace_product_consumables", {
+    p_product_id: productId,
+    p_items: items,
+  });
+  return { error: error?.message ?? null };
+}
+
+export async function fetchProductConsumables(productId: string) {
+  const supabase = getRelationalSupabase();
+  const { data, error } = await supabase
+    .from("product_consumables")
+    .select("id, inventory_item_id, qty_per_unit, inventory_items(sku, name, unit)")
+    .eq("product_id", productId)
+    .order("inventory_item_id");
+  if (error) throw new Error(error.message);
+  return (data ?? []) as unknown as ProductConsumableRow[];
+}

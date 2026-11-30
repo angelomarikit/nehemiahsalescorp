@@ -13,7 +13,7 @@ export function OwnerUsersPage() {
       pageId="1.09"
       scopeLabel={OWNER_SCOPE}
       title="Users & roles"
-      subtitle="Live directory — assign roles with owner_assign_membership (invite via Supabase Auth)."
+      subtitle="Assign branch roles and permissions."
     >
       <OwnerMembershipForm
         onAssigned={() => {
@@ -26,7 +26,7 @@ export function OwnerUsersPage() {
 
       {loadState.status === "empty" ? (
         <p className="rounded-lg border border-dashed border-nehemiah-border bg-white p-8 text-center text-sm text-nehemiah-text-muted">
-          No profiles yet. Create users in Supabase Auth and link profiles via bootstrap SQL.
+          No users in the directory yet.
         </p>
       ) : null}
 

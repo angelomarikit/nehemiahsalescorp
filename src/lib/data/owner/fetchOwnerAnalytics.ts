@@ -294,7 +294,7 @@ export async function fetchOwnerFinanceLive(): Promise<OwnerFinanceViewModel> {
         amount: Number(e.amount),
         status: e.status === "posted" ? ("posted" as const) : ("pending" as const),
       })),
-    notes: ["Figures are loaded from Supabase for all branches."],
+    notes: ["Totals include all active branches."],
   };
 }
 
@@ -380,7 +380,7 @@ export async function fetchOwnerInventoryLive(): Promise<{
   }
 
   return {
-    headline: `Live stock by branch · ${currentMonthLabel()}`,
+    headline: `Stock by branch · ${currentMonthLabel()}`,
     branches,
   };
 }

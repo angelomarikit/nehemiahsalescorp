@@ -1,7 +1,9 @@
+import { userFacingError } from "@/lib/copy/userFacing";
+
 export function Phase1Error({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
-      <p>{message}</p>
+      <p>{userFacingError(message)}</p>
       {onRetry ? (
         <button type="button" className="mt-2 text-nehemiah-blue underline" onClick={onRetry}>
           Retry
@@ -50,7 +52,7 @@ export type Phase1LoadingVariant = "inline" | "card" | "page" | "fullscreen";
 
 export function Phase1Loading({
   label = "Loading",
-  sublabel = "Fetching live data…",
+  sublabel = "Please wait…",
   variant = "page",
   className = "",
 }: {

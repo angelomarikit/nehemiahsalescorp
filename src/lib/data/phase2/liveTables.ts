@@ -1,3 +1,4 @@
+import { MSG_LOAD_FAILED } from "@/lib/copy/userFacing";
 import { getRelationalSupabase } from "@/lib/supabase/relationalClient";
 import type { Phase1Table } from "@/types/phase1Table";
 
@@ -18,24 +19,40 @@ async function productsTable(): Promise<Phase1Table> {
   const supabase = getRelationalSupabase();
   const { data, error } = await supabase
     .from("products")
-    .select("sku, name, base_price, inventory_items(sku, name)")
+    .select(
+      "sku, name, base_price, product_consumables(qty_per_unit, inventory_items(sku, name))",
+    )
     .eq("is_active", true)
     .limit(50);
   if (error) throw error;
+  type Cons = { qty_per_unit: number; inventory_items: { sku: string; name: string } | null };
   type Row = {
     sku: string;
     name: string;
     base_price: number;
-    inventory_items: { sku: string; name: string } | null;
+    product_consumables: Cons[];
   };
   return {
     columns: ["SKU", "Product", "Inventory", "Price"],
-    rows: ((data ?? []) as unknown as Row[]).map((r) => [
-      r.sku,
-      r.name,
-      r.inventory_items ? `${r.inventory_items.sku} · ${r.inventory_items.name}` : "— not linked",
-      `₱${Number(r.base_price).toLocaleString("en-PH")}`,
-    ]),
+    rows: ((data ?? []) as unknown as Row[]).map((r) => {
+      const links = r.product_consumables ?? [];
+      const invLabel =
+        links.length === 0
+          ? "— not linked"
+          : links
+              .map((c) => {
+                const item = c.inventory_items;
+                if (!item) return "?";
+                return `${item.sku}×${c.qty_per_unit}`;
+              })
+              .join(", ");
+      return [
+        r.sku,
+        r.name,
+        invLabel,
+        `₱${Number(r.base_price).toLocaleString("en-PH")}`,
+      ];
+    }),
   };
 }
 
@@ -358,7 +375,7 @@ export async function fetchLiveTableForPage(
 ): Promise<LiveLoadResult> {
   const loader = LOADERS[pageId];
   if (!loader) {
-    return { status: "error", message: `No live loader for page ${pageId} yet.` };
+    return { status: "error", message: MSG_LOAD_FAILED };
   }
   try {
     const table = await loader(branchId);
@@ -370,7 +387,9 @@ export async function fetchLiveTableForPage(
     if (message.includes("does not exist") || message.includes("PGRST")) {
       return {
         status: "error",
-        message: `${message} — run: supabase db push --remote --yes`,
+        message: import.meta.env.DEV
+          ? `${message} — run: supabase db push --remote --yes`
+          : MSG_LOAD_FAILED,
       };
     }
     return { status: "error", message };

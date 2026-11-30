@@ -14,7 +14,7 @@ export function BranchPerformancePanel({
         Branch performance
       </h3>
       <p className="mt-1 text-base font-semibold text-nehemiah-text">
-        {live ? "Live payment totals" : "Add transactions to populate"}
+        {live ? "Payment totals by branch" : "Add transactions to populate"}
       </p>
 
       <ul className="mt-4 space-y-3">

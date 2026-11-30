@@ -79,9 +79,9 @@ export function OwnerBranchesPage() {
   return (
     <Phase1PageLayout
       pageId="1.02"
-      scopeLabel="Super Admin · live branches"
+      scopeLabel="Super Admin · all branches"
       title="Branches"
-      subtitle="Active branches from Supabase. Super Admin sees every branch."
+      subtitle="Bayombong and Bambang locations."
     >
       {loadState.status === "loading" ? (
         <Phase1Loading variant="card" label="Loading branches" sublabel="Bayombong & Bambang" />
@@ -89,7 +89,7 @@ export function OwnerBranchesPage() {
 
       {loadState.status === "empty" ? (
         <p className="rounded-lg border border-dashed border-nehemiah-border bg-white p-8 text-center text-sm text-nehemiah-text-muted">
-          No active branches. Run identity seed migration.
+          No active branches yet.
         </p>
       ) : null}
 

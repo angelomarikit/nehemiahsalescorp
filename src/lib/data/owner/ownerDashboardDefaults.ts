@@ -22,7 +22,7 @@ export function emptyOwnerDashboard(displayName?: string): OwnerDashboardViewMod
 
   return {
     greeting: `${greetingForHour()}, ${name}!`,
-    subtitle: "Live performance across all branches.",
+    subtitle: "Performance across all branches.",
     dateRange: currentMonthDateRange(),
     kpis: [
       neutralKpi("gross", "Gross Sales", "currency"),

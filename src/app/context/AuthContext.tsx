@@ -10,6 +10,7 @@ import {
 import type { AuthSessionState, BranchSummary } from "@/types/domain";
 import { fetchAuthSessionState } from "@/lib/auth/session";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { MSG_SERVICE_UNAVAILABLE, MSG_SIGNIN_UNAVAILABLE } from "@/lib/copy/userFacing";
 
 const OWNER_BRANCH_KEY = "nehemiah.ownerSelectedBranchId";
 
@@ -56,9 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const silent = options?.silent ?? false;
     if (!isConfigured) {
       setIsLoading(false);
-      setAuthError(
-        "Supabase environment variables are missing. Copy .env.example to .env.",
-      );
+      setAuthError(MSG_SERVICE_UNAVAILABLE);
       return;
     }
 
@@ -121,9 +120,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!isConfigured) {
       setIsLoading(false);
-      setAuthError(
-        "Supabase environment variables are missing. Copy .env.example to .env.",
-      );
+      setAuthError(MSG_SERVICE_UNAVAILABLE);
       return;
     }
 
@@ -160,7 +157,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (email: string, password: string) => {
       if (!isConfigured) {
         return {
-          error: "Supabase is not configured. Copy .env.example to .env.",
+          error: MSG_SIGNIN_UNAVAILABLE,
           session: null,
         };
       }

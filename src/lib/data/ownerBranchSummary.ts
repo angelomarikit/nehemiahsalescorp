@@ -21,7 +21,7 @@ export async function fetchOwnerBranchSummary(): Promise<OwnerBranchSummaryRow[]
   if (error) {
     if (error.message.includes("owner_branch_summary")) {
       throw new Error(
-        "Apply migration 20251129230000_go_live_rpcs.sql (supabase db push --remote --yes).",
+        "We couldn't load branch summary. Please try again.",
       );
     }
     throw error;

@@ -41,7 +41,7 @@ export function OwnerMembershipForm({ onAssigned }: { onAssigned?: () => void })
     >
       <h3 className="text-sm font-semibold">Assign branch role</h3>
       <p className="text-xs text-nehemiah-text-muted">
-        Paste Auth user UUID from Supabase Dashboard after inviting the user.
+        Enter the user ID provided by your administrator after the account was created.
       </p>
       <div className="mt-3 grid gap-2 lg:grid-cols-4">
         <input

@@ -11,7 +11,7 @@ export function LiveTableBlock({ pageId }: { pageId: string }) {
     return <Phase1Error message={load.message} onRetry={load.refetch} />;
   }
   if (load.status === "empty") {
-    return <Phase1Empty message="No rows in Supabase yet." />;
+    return <Phase1Empty message="No records yet." />;
   }
 
   const table = load.table;

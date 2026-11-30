@@ -52,3 +52,17 @@ describe("product inventory link migration", () => {
     expect(sql).toContain("sync_product_inventory_by_sku");
   });
 });
+
+describe("product consumables migration", () => {
+  const sql = readFileSync(
+    resolve(process.cwd(), "supabase/migrations/20251201210000_product_consumables_service_price.sql"),
+    "utf8",
+  );
+
+  it("defines multi-SKU products and service price rpc", () => {
+    expect(sql).toContain("product_consumables");
+    expect(sql).toContain("replace_product_consumables");
+    expect(sql).toContain("consume_for_product");
+    expect(sql).toContain("update_service_price");
+  });
+});

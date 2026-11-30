@@ -11,6 +11,17 @@ function rpc() {
   return getRelationalSupabase() as unknown as RpcClient;
 }
 
+export async function updateServicePrice(
+  serviceId: string,
+  basePrice: number,
+): Promise<{ error: string | null }> {
+  const { error } = await rpc().rpc("update_service_price", {
+    p_service_id: serviceId,
+    p_base_price: basePrice,
+  });
+  return { error: error?.message ?? null };
+}
+
 export async function upsertCatalogService(params: {
   name: string;
   categoryName?: string;

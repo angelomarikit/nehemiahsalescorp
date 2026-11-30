@@ -137,7 +137,7 @@ export function OwnerInventoryPage() {
       pageId="1.03"
       scopeLabel="Super Admin · all branches"
       title="Inventory comparison"
-      subtitle={data?.headline ?? "Live branch stock from Supabase"}
+      subtitle={data?.headline ?? "On-hand quantities by branch"}
     >
       {loadState.status === "loading" ? <Phase1Loading /> : null}
       {loadState.status === "error" ? <Phase1Error message={loadState.message} /> : null}
@@ -179,7 +179,7 @@ export function OwnerInventoryPage() {
 
           {data.branches.length === 0 ? (
             <p className="rounded-lg border border-dashed border-nehemiah-border bg-white p-8 text-center text-sm text-nehemiah-text-muted">
-              No branch stock rows yet. Run catalog/inventory migrations and seed.
+              No branch stock rows yet. Add items under Inventory.
             </p>
           ) : (
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 xl:items-start">

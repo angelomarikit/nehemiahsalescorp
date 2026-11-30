@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { getRelationalSupabase } from "@/lib/supabase/relationalClient";
 import { Phase1Loading } from "@/components/phase1/Phase1States";
 import { ServiceRecipeEditor } from "@/components/phase2/ServiceRecipeEditor";
+import { useCanEditServicePrice } from "@/hooks/useCanEditServicePrice";
+import { useCanManageCatalog } from "@/hooks/useCanManageCatalog";
+import { updateServicePrice } from "@/lib/data/phase2/catalogWrites";
 import { formatPhp } from "@/lib/format/money";
 
 type Consumable = {
@@ -32,6 +35,11 @@ export function ServiceCardsGrid({
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [selected, setSelected] = useState<ServiceCardModel | null>(null);
+  const [priceDraft, setPriceDraft] = useState("");
+  const [priceSaving, setPriceSaving] = useState(false);
+  const [priceMessage, setPriceMessage] = useState<string | null>(null);
+  const canEditPrice = useCanEditServicePrice();
+  const canManageMaterials = useCanManageCatalog();
 
   useEffect(() => {
     setLoading(true);
@@ -87,12 +95,21 @@ export function ServiceCardsGrid({
 
   useEffect(() => {
     if (!selected) return;
+    setPriceDraft(String(selected.base_price));
+    setPriceMessage(null);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setSelected(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [selected]);
+
+  const patchServicePrice = (serviceId: string, basePrice: number) => {
+    setRows((prev) =>
+      prev.map((r) => (r.id === serviceId ? { ...r, base_price: basePrice } : r)),
+    );
+    setSelected((prev) => (prev && prev.id === serviceId ? { ...prev, base_price: basePrice } : prev));
+  };
 
   if (loading) {
     return <Phase1Loading variant="card" label="Loading services" />;
@@ -129,7 +146,8 @@ export function ServiceCardsGrid({
           </select>
         </label>
         <p className="text-xs text-nehemiah-text-muted sm:pb-2">
-          {filtered.length} service{filtered.length === 1 ? "" : "s"} · tap a card to set materials
+          {filtered.length} service{filtered.length === 1 ? "" : "s"} · tap a card to set price and
+          materials
         </p>
       </div>
 
@@ -221,18 +239,84 @@ export function ServiceCardsGrid({
               </button>
             </div>
 
-            <div className="mt-4">
-              <h3 className="text-sm font-semibold text-nehemiah-text">Materials for this service</h3>
-              <ServiceRecipeEditor
-                key={selected.id}
-                serviceId={selected.id}
-                serviceName={selected.name}
-                compact
-                onSaved={() => {
-                  onRecipeSaved?.();
-                  setSelected(null);
-                }}
-              />
+            <div className="mt-4 space-y-5">
+              <div>
+                <h3 className="text-sm font-semibold text-nehemiah-text">List price</h3>
+                <p className="mt-0.5 text-xs text-nehemiah-text-muted">
+                  Applies everywhere (POS default). You can still override per sale at checkout.
+                </p>
+                {canEditPrice ? (
+                  <div className="mt-2 flex flex-wrap items-end gap-2">
+                    <label className="text-sm">
+                      <span className="sr-only">Price in pesos</span>
+                      <input
+                        type="number"
+                        min={0}
+                        step="0.01"
+                        className="w-36 rounded-lg border border-nehemiah-border px-3 py-2.5 text-sm"
+                        value={priceDraft}
+                        onChange={(e) => setPriceDraft(e.target.value)}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      disabled={priceSaving || Number(priceDraft) < 0}
+                      className="rounded-lg bg-nehemiah-navy px-4 py-2.5 text-sm font-semibold text-white hover:bg-nehemiah-charcoal disabled:opacity-50"
+                      onClick={() => {
+                        const next = Number(priceDraft);
+                        if (!Number.isFinite(next) || next < 0) return;
+                        setPriceSaving(true);
+                        setPriceMessage(null);
+                        void updateServicePrice(selected.id, next).then((r) => {
+                          setPriceSaving(false);
+                          if (r.error) {
+                            setPriceMessage(r.error);
+                            return;
+                          }
+                          patchServicePrice(selected.id, next);
+                          setPriceMessage("Price saved.");
+                          onRecipeSaved?.();
+                        });
+                      }}
+                    >
+                      {priceSaving ? "Saving…" : "Save price"}
+                    </button>
+                  </div>
+                ) : (
+                  <p className="mt-2 text-sm font-medium text-nehemiah-navy">
+                    {Number(selected.base_price) > 0 ? formatPhp(selected.base_price) : "—"}
+                  </p>
+                )}
+                {priceMessage ? (
+                  <p className="mt-2 text-xs text-nehemiah-text-muted" role="status">
+                    {priceMessage}
+                  </p>
+                ) : null}
+              </div>
+
+              <div>
+                <h3 className="text-sm font-semibold text-nehemiah-text">Materials for this service</h3>
+                {canManageMaterials ? (
+                  <ServiceRecipeEditor
+                    key={selected.id}
+                    serviceId={selected.id}
+                    serviceName={selected.name}
+                    compact
+                    onSaved={() => {
+                      onRecipeSaved?.();
+                    }}
+                  />
+                ) : (
+                  <div className="mt-2">
+                    <ServiceRecipeEditor
+                      key={selected.id}
+                      serviceId={selected.id}
+                      serviceName={selected.name}
+                      compact
+                    />
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>

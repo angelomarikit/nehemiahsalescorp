@@ -19,7 +19,7 @@ export function ServicesCatalogPage() {
     <Phase1PageLayout
       pageId="1.13"
       title="Services offered"
-      subtitle="Pick a service card, then attach the inventory items it uses at POS and on jobs."
+      subtitle="Update list prices and attach all inventory items each service uses at POS and on jobs."
       scopeLabel={scope}
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-nehemiah-gold/25 bg-gradient-to-r from-nehemiah-navy to-nehemiah-charcoal px-4 py-3 text-sm text-white">

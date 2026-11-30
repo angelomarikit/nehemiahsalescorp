@@ -33,7 +33,11 @@ export const PAGE_CONTRACTS: PageContract[] = [
     route: "/services",
     stage: "live",
     readDependencies: ["services", "service_consumables", "service_categories"],
-    writeDependencies: ["replace_service_consumables", "upsert_catalog_service"],
+    writeDependencies: [
+      "replace_service_consumables",
+      "upsert_catalog_service",
+      "update_service_price",
+    ],
     notes: "Shared services catalog for owner, admin, and staff.",
   },
   {
@@ -41,7 +45,11 @@ export const PAGE_CONTRACTS: PageContract[] = [
     route: "/admin/products",
     stage: "live",
     readDependencies: ["products", "inventory_items"],
-    writeDependencies: ["link_product_inventory", "sync_product_inventory_by_sku"],
+    writeDependencies: [
+      "link_product_inventory",
+      "sync_product_inventory_by_sku",
+      "replace_product_consumables",
+    ],
     notes: "Branch admin catalog links.",
   },
   { id: "1.15", route: "/admin/inventory", stage: "live", readDependencies: ["inventory", "stock movements"], writeDependencies: ["movements RPC"], notes: "" },
@@ -63,7 +71,11 @@ export const PAGE_CONTRACTS: PageContract[] = [
     route: "/staff/products",
     stage: "live",
     readDependencies: ["products", "services", "service_consumables"],
-    writeDependencies: ["link_product_inventory", "replace_service_consumables"],
+    writeDependencies: [
+      "link_product_inventory",
+      "replace_product_consumables",
+      "replace_service_consumables",
+    ],
     notes: "Staff with catalog permission.",
   },
   { id: "1.30", route: "/staff/attendance", stage: "live", readDependencies: ["own attendance"], writeDependencies: ["time_in_out RPC"], notes: "" },

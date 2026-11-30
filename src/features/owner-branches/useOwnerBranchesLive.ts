@@ -16,7 +16,7 @@ export function useOwnerBranchesLive(): OwnerBranchesLoadState & { refetch: () =
     if (!isConfigured) {
       setState({
         status: "error",
-        message: "Supabase is not configured.",
+        message: "We couldn't load branches. Please try again.",
       });
       return;
     }

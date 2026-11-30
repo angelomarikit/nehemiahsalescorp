@@ -26,7 +26,7 @@ export async function fetchOwnerUserDirectory(): Promise<OwnerUserRow[]> {
   if (error) {
     if (error.code === "PGRST202" || error.message.includes("owner_list_users")) {
       throw new Error(
-        "Database not updated: apply migration 20251129184000_owner_user_directory_rpc.sql in Supabase, then retry.",
+        "We couldn't load the user directory. Please try again.",
       );
     }
     throw new Error(error.message);

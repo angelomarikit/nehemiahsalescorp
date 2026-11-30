@@ -33,7 +33,7 @@ export function OwnerFinancePage() {
       subtitle={
         loadState.status === "ready"
           ? loadState.data.dateRangeLabel
-          : "Live finance from Supabase"
+          : "Expenses, revenue, and profit."
       }
     >
       {loadState.status === "loading" ? <Phase1Loading /> : null}

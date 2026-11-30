@@ -55,7 +55,7 @@ export function OwnerProductsPage() {
       pageId="1.05"
       scopeLabel="Super Admin · all branches"
       title="Products analytics"
-      subtitle={data ? `Live catalog · ${data.dateRangeLabel}` : "Live catalog from Supabase"}
+      subtitle={data ? `Product catalog · ${data.dateRangeLabel}` : "Prices and sales performance."}
     >
       {loadState.status === "loading" ? <Phase1Loading /> : null}
       {loadState.status === "error" ? <Phase1Error message={loadState.message} /> : null}

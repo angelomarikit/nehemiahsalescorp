@@ -43,8 +43,8 @@ export function OwnerServicesPage() {
       title="Services & category analytics"
       subtitle={
         data
-          ? `Live service catalog · ${data.dateRangeLabel}`
-          : "Live services from Supabase"
+          ? `Service catalog · ${data.dateRangeLabel}`
+          : "Service prices and usage."
       }
     >
       {loadState.status === "loading" ? <Phase1Loading /> : null}

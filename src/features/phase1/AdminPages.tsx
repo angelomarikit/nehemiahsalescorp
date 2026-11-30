@@ -127,7 +127,7 @@ export function AdminInventoryPage() {
     <Phase1PageLayout
       pageId="1.15"
       title="Inventory & movements"
-      subtitle="Live branch stock."
+      subtitle="On-hand stock and movements for your branch."
       scopeLabel={ADMIN_SCOPE}
     >
       <AddInventoryItemForm onSaved={() => setRefresh((n) => n + 1)} />
@@ -155,7 +155,7 @@ function LiveTableWithRefresh({
 export function AdminTransfersPage() {
   const [refresh, setRefresh] = useState(0);
   return (
-    <Phase1PageLayout pageId="1.16" title="Stock transfers" subtitle="Live transfer headers." scopeLabel={ADMIN_SCOPE}>
+    <Phase1PageLayout pageId="1.16" title="Stock transfers" subtitle="Transfer requests between locations." scopeLabel={ADMIN_SCOPE}>
       <LiveTableWithRefresh
         pageId="1.16"
         refresh={refresh}
@@ -164,7 +164,7 @@ export function AdminTransfersPage() {
     </Phase1PageLayout>
   );
 }
-export const AdminTransactionsPage = page("1.19", "Transactions & payments", "Live payments.");
+export const AdminTransactionsPage = page("1.19", "Transactions & payments", "Recorded payments for this branch.");
 export function AdminExpensesPage() {
   const [refresh, setRefresh] = useState(0);
   return (
@@ -176,9 +176,9 @@ export function AdminExpensesPage() {
     </Phase1PageLayout>
   );
 }
-export const AdminCashClosingPage = page("1.21", "Cash closing", "Live cash sessions.");
-export const AdminStaffPage = page("1.22", "Staff management", "Live memberships (profiles).");
-export const AdminAttendancePage = page("1.23", "Attendance management", "Live attendance events.");
-export const AdminPayrollPage = page("1.24", "Branch payroll", "Live payroll runs.");
+export const AdminCashClosingPage = page("1.21", "Cash closing", "End-of-day cash sessions.");
+export const AdminStaffPage = page("1.22", "Staff management", "Branch roles and access.");
+export const AdminAttendancePage = page("1.23", "Attendance management", "Clock-in and clock-out events.");
+export const AdminPayrollPage = page("1.24", "Branch payroll", "Payroll runs for this branch.");
 export const AdminReportsPage = page("1.25", "Branch reports", "Branch sales readiness.");
-export const AdminSettingsPage = page("1.26", "Branch settings", "Branches from Supabase.");
+export const AdminSettingsPage = page("1.26", "Branch settings", "Branch profile and preferences.");

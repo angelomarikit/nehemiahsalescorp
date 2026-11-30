@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/app/context/AuthContext";
 import { resolvePostLoginRedirect } from "@/lib/auth/redirect";
+import { MSG_SIGNIN_UNAVAILABLE, userFacingError } from "@/lib/copy/userFacing";
 import { Phase1Loading } from "@/components/phase1/Phase1States";
 
 export function LoginPage() {
@@ -103,26 +104,14 @@ export function LoginPage() {
           </p>
 
           {!isConfigured ? (
-            <p className="mt-4 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
-              Configure <code className="text-xs">.env.local</code> from{" "}
-              <code className="text-xs">.env.example</code> with your Supabase URL and anon
-              key before signing in.
+            <p className="mt-4 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900" role="status">
+              {MSG_SIGNIN_UNAVAILABLE}
             </p>
-          ) : (
-            <p className="mt-4 rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
-              Supabase connected —{" "}
-              <span className="font-medium">
-                {import.meta.env.VITE_SUPABASE_URL
-                  ? new URL(import.meta.env.VITE_SUPABASE_URL).host
-                  : "project"}
-              </span>
-              . Run <code className="text-xs">npm run supabase:check</code> to verify.
-            </p>
-          )}
+          ) : null}
 
           {authError && !formError ? (
             <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
-              {authError}
+              {userFacingError(authError)}
             </p>
           ) : null}
 

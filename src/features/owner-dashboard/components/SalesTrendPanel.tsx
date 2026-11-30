@@ -32,8 +32,8 @@ export function SalesTrendPanel({
           <h3 className="text-base font-semibold text-nehemiah-text">Sales trend</h3>
           <p className="text-sm text-nehemiah-text-muted">
             {series.length === 0
-              ? "No trend rollup yet — KPIs and branch cards use live totals."
-              : "Branch comparison (live series)"}
+              ? "Trend chart appears once enough sales are recorded."
+              : "Branch comparison over time"}
           </p>
         </div>
         <ul className="flex flex-wrap gap-3 text-xs">

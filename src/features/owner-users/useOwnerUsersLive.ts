@@ -16,7 +16,7 @@ export function useOwnerUsersLive(): OwnerUsersLoadState & { refetch: () => void
     if (!isConfigured) {
       setState({
         status: "error",
-        message: "Supabase is not configured. Add .env.local from .env.example.",
+        message: "We couldn't load users. Please try again.",
       });
       return;
     }
