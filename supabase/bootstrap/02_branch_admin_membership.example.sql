@@ -1,0 +1,11 @@
+-- Optional — not required for Super Admin (is_owner).
+-- Replace both UUID placeholders, then run in SQL Editor.
+
+-- insert into public.branch_memberships (user_id, branch_id, role, permissions)
+-- select
+--   'REPLACE_WITH_AUTH_USER_UUID',
+--   b.id,
+--   'branch_admin'::public.app_role,
+--   '{}'::jsonb
+-- from public.branches b
+-- where b.code = 'NVSU-BAYOMBONG';

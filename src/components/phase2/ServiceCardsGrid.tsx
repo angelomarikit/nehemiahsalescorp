@@ -1,0 +1,242 @@
+import { useEffect, useMemo, useState } from "react";
+import { getRelationalSupabase } from "@/lib/supabase/relationalClient";
+import { Phase1Loading } from "@/components/phase1/Phase1States";
+import { ServiceRecipeEditor } from "@/components/phase2/ServiceRecipeEditor";
+import { formatPhp } from "@/lib/format/money";
+
+type Consumable = {
+  qty_per_unit: number;
+  inventory_items: { sku: string; name: string } | null;
+};
+
+export type ServiceCardModel = {
+  id: string;
+  name: string;
+  base_price: number;
+  price_method: string;
+  categoryName: string;
+  categoryColor: string;
+  consumables: Consumable[];
+};
+
+export function ServiceCardsGrid({
+  refreshKey = 0,
+  onRecipeSaved,
+}: {
+  refreshKey?: number;
+  onRecipeSaved?: () => void;
+}) {
+  const [rows, setRows] = useState<ServiceCardModel[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("all");
+  const [selected, setSelected] = useState<ServiceCardModel | null>(null);
+
+  useEffect(() => {
+    setLoading(true);
+    const supabase = getRelationalSupabase();
+    void supabase
+      .from("services")
+      .select(
+        "id, name, base_price, price_method, service_categories(name, color), service_consumables(qty_per_unit, inventory_items(sku, name))",
+      )
+      .eq("is_active", true)
+      .order("name")
+      .then(({ data, error: err }) => {
+        setLoading(false);
+        if (err) {
+          setError(err.message);
+          return;
+        }
+        type Raw = {
+          id: string;
+          name: string;
+          base_price: number;
+          price_method: string;
+          service_categories: { name: string; color: string } | null;
+          service_consumables: Consumable[];
+        };
+        setRows(
+          ((data ?? []) as unknown as Raw[]).map((r) => ({
+            id: r.id,
+            name: r.name,
+            base_price: r.base_price,
+            price_method: r.price_method,
+            categoryName: r.service_categories?.name ?? "Other",
+            categoryColor: r.service_categories?.color ?? "#c9a227",
+            consumables: r.service_consumables ?? [],
+          })),
+        );
+      });
+  }, [refreshKey]);
+
+  const categories = useMemo(() => {
+    const set = new Set(rows.map((r) => r.categoryName));
+    return ["all", ...Array.from(set).sort()];
+  }, [rows]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return rows.filter((r) => {
+      if (category !== "all" && r.categoryName !== category) return false;
+      if (!q) return true;
+      return r.name.toLowerCase().includes(q) || r.categoryName.toLowerCase().includes(q);
+    });
+  }, [rows, search, category]);
+
+  useEffect(() => {
+    if (!selected) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelected(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selected]);
+
+  if (loading) {
+    return <Phase1Loading variant="card" label="Loading services" />;
+  }
+  if (error) {
+    return <p className="text-sm text-rose-700">{error}</p>;
+  }
+
+  return (
+    <>
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+        <label className="min-w-[200px] flex-1 text-sm">
+          <span className="font-medium text-nehemiah-text">Search</span>
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Service name…"
+            className="mt-1 w-full rounded-xl border border-nehemiah-border px-3 py-2.5"
+          />
+        </label>
+        <label className="text-sm">
+          <span className="font-medium text-nehemiah-text">Category</span>
+          <select
+            className="mt-1 w-full min-w-[10rem] rounded-xl border border-nehemiah-border px-3 py-2.5 sm:w-48"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+          >
+            {categories.map((c) => (
+              <option key={c} value={c}>
+                {c === "all" ? "All categories" : c}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p className="text-xs text-nehemiah-text-muted sm:pb-2">
+          {filtered.length} service{filtered.length === 1 ? "" : "s"} · tap a card to set materials
+        </p>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {filtered.map((svc) => {
+          const count = svc.consumables.length;
+          const ready = count > 0;
+          const preview = svc.consumables
+            .slice(0, 2)
+            .map((c) => c.inventory_items?.name)
+            .filter(Boolean)
+            .join(", ");
+          return (
+            <button
+              key={svc.id}
+              type="button"
+              onClick={() => setSelected(svc)}
+              className="group flex min-h-[140px] flex-col rounded-2xl border border-nehemiah-border bg-white p-4 text-left shadow-sm transition hover:border-nehemiah-gold/50 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nehemiah-gold"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <span
+                  className="inline-block h-1.5 w-10 rounded-full"
+                  style={{ backgroundColor: svc.categoryColor }}
+                  aria-hidden
+                />
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                    ready ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-900"
+                  }`}
+                >
+                  {ready ? `${count} linked` : "Set up"}
+                </span>
+              </div>
+              <p className="mt-2 line-clamp-2 text-base font-semibold text-nehemiah-text group-hover:text-nehemiah-navy">
+                {svc.name}
+              </p>
+              <p className="mt-1 text-xs text-nehemiah-text-muted">{svc.categoryName}</p>
+              <p className="mt-auto pt-3 text-sm font-medium text-nehemiah-navy">
+                {Number(svc.base_price) > 0 ? formatPhp(svc.base_price) : "—"}
+                <span className="font-normal text-nehemiah-text-muted"> · {svc.price_method}</span>
+              </p>
+              {preview ? (
+                <p className="mt-1 line-clamp-1 text-[11px] text-nehemiah-text-muted">{preview}</p>
+              ) : (
+                <p className="mt-1 text-[11px] text-amber-800/80">Tap to add inventory items</p>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {filtered.length === 0 ? (
+        <p className="mt-6 rounded-xl border border-dashed border-nehemiah-border p-8 text-center text-sm text-nehemiah-text-muted">
+          No services match your search.
+        </p>
+      ) : null}
+
+      {selected ? (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="service-recipe-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelected(null);
+          }}
+        >
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-nehemiah-gold/30 bg-white p-5 shadow-2xl sm:rounded-2xl sm:p-6">
+            <div className="flex items-start justify-between gap-3 border-b border-nehemiah-border pb-4">
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wide text-nehemiah-text-muted">
+                  {selected.categoryName}
+                </p>
+                <h2 id="service-recipe-title" className="text-lg font-semibold text-nehemiah-text">
+                  {selected.name}
+                </h2>
+                <p className="mt-0.5 text-sm text-nehemiah-text-muted">
+                  {Number(selected.base_price) > 0 ? formatPhp(selected.base_price) : "Price at POS"}{" "}
+                  · {selected.price_method}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelected(null)}
+                className="rounded-lg px-2 py-1 text-sm font-medium text-nehemiah-text-muted hover:bg-slate-100"
+                aria-label="Close"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="mt-4">
+              <h3 className="text-sm font-semibold text-nehemiah-text">Materials for this service</h3>
+              <ServiceRecipeEditor
+                key={selected.id}
+                serviceId={selected.id}
+                serviceName={selected.name}
+                compact
+                onSaved={() => {
+                  onRecipeSaved?.();
+                  setSelected(null);
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}

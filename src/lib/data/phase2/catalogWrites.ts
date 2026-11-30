@@ -1,0 +1,87 @@
+import { getRelationalSupabase } from "@/lib/supabase/relationalClient";
+
+type RpcClient = {
+  rpc: (fn: string, args: Record<string, unknown>) => Promise<{
+    data: unknown;
+    error: { message: string } | null;
+  }>;
+};
+
+function rpc() {
+  return getRelationalSupabase() as unknown as RpcClient;
+}
+
+export async function upsertCatalogService(params: {
+  name: string;
+  categoryName?: string;
+  priceMethod?: string;
+  basePrice?: number;
+}): Promise<{ serviceId: string | null; error: string | null }> {
+  const { data, error } = await rpc().rpc("upsert_catalog_service", {
+    p_name: params.name,
+    p_category_name: params.categoryName ?? "Photo & Document",
+    p_price_method: params.priceMethod ?? "flat",
+    p_base_price: params.basePrice ?? 0,
+  });
+  if (error) return { serviceId: null, error: error.message };
+  return { serviceId: data as string, error: null };
+}
+
+export async function createInventoryItem(params: {
+  sku?: string;
+  name: string;
+  category?: string;
+  unit?: string;
+  reorderLevel?: number;
+  basePrice?: number;
+  isSellable?: boolean;
+}): Promise<{ itemId: string | null; error: string | null }> {
+  const { data, error } = await rpc().rpc("create_inventory_item", {
+    p_sku: params.sku?.trim() || null,
+    p_name: params.name,
+    p_category: params.category ?? "Supplies",
+    p_unit: params.unit ?? "pc",
+    p_reorder_level: params.reorderLevel ?? 5,
+    p_base_price: params.basePrice ?? 0,
+    p_is_sellable: params.isSellable ?? true,
+  });
+  if (error) return { itemId: null, error: error.message };
+  return { itemId: data as string, error: null };
+}
+
+export async function updateInventoryBranchRow(params: {
+  branchId: string;
+  inventoryItemId: string;
+  qtyOnHand: number;
+  unit: string;
+  reorderLevel: number;
+  basePrice: number;
+}): Promise<{ error: string | null }> {
+  const { error } = await rpc().rpc("update_inventory_branch_row", {
+    p_branch_id: params.branchId,
+    p_inventory_item_id: params.inventoryItemId,
+    p_qty_on_hand: params.qtyOnHand,
+    p_unit: params.unit,
+    p_reorder_level: params.reorderLevel,
+    p_base_price: params.basePrice,
+  });
+  return { error: error?.message ?? null };
+}
+
+export async function deactivateInventoryItem(itemId: string): Promise<{ error: string | null }> {
+  const { error } = await rpc().rpc("deactivate_inventory_item", { p_item_id: itemId });
+  return { error: error?.message ?? null };
+}
+
+export type ExpenseCategory = { id: string; name: string; sort_order: number };
+
+export async function fetchExpenseCategories(): Promise<ExpenseCategory[]> {
+  const supabase = getRelationalSupabase();
+  const { data, error } = await supabase
+    .from("expense_categories")
+    .select("id, name, sort_order")
+    .eq("is_active", true)
+    .order("sort_order");
+  if (error) throw new Error(error.message);
+  return (data ?? []) as ExpenseCategory[];
+}

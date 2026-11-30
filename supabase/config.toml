@@ -1,0 +1,14 @@
+# Nehemiah — link this folder to your hosted project:
+#   supabase login
+#   supabase link --project-ref hrunkoqlbhxdfxtvjodo
+
+project_id = "hrunkoqlbhxdfxtvjodo"
+
+[api]
+enabled = true
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+major_version = 15

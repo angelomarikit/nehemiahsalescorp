@@ -1,0 +1,1 @@
+export type Phase1Table = { columns: string[]; rows: string[][] };

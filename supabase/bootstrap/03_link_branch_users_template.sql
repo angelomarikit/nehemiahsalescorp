@@ -1,0 +1,17 @@
+-- After creating Auth users in Supabase Dashboard (Auth → Users):
+-- 1) Run profiles link (same as owner bootstrap if needed)
+-- 2) Assign membership with owner_assign_membership OR insert below.
+
+-- Example (replace UUIDs from Auth → Users):
+-- select public.owner_assign_membership(
+--   'ADMIN_BAY_UUID'::uuid,
+--   (select id from public.branches where code = 'NVSU-BAYOMBONG'),
+--   'branch_admin'::public.app_role,
+--   '{}'::jsonb
+-- );
+-- select public.owner_assign_membership(
+--   'STAFF_BAY_UUID'::uuid,
+--   (select id from public.branches where code = 'NVSU-BAYOMBONG'),
+--   'staff'::public.app_role,
+--   '{"pos": true, "jobs": true}'::jsonb
+-- );

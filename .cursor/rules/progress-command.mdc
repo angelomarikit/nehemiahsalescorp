@@ -1,0 +1,24 @@
+---
+description: When the user asks for progress, run the progress report and summarize percentages.
+alwaysApply: true
+---
+
+# Progress command
+
+When the user message is **`progress`**, **`Progress`**, or clearly asks **how far along / percentage complete / project status**:
+
+1. Run `npm run progress` in the repo root and use its console output as the source of truth for numbers.
+2. Read `src/progress/manifest.ts` for checklist detail and `src/contracts/pages.ts` for which pages are `stage: "live"`.
+3. Reply in chat with:
+   - **Overall %** (weighted)
+   - **Phase 0 / Phase 1 / Phase 2 live pages / DB domains / business rules** (% each)
+   - **Next 3 items** from `PHASE_2_QUEUE` that are not live yet
+   - Whether anything in the manifest should be updated based on work just completed
+
+When you **finish verified work** (live page, migration applied, polish item done):
+
+- Set `stage: "live"` in `PAGE_CONTRACTS` only when that page truly reads Supabase (not fixtures).
+- Set matching `done: true` in `src/progress/manifest.ts` (`PHASE_0`, `PHASE_1_POLISH`, `DATABASE_DOMAINS`, `BUSINESS_RULES`).
+- Do not inflate percentages without evidence (tests, migration applied, owner confirmation where noted).
+
+Do not create new `reviews/*.md` for progress unless the user asks.
