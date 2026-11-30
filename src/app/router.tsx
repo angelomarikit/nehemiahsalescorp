@@ -1,10 +1,11 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { BranchProvider } from "@/app/context/BranchContext";
 import { AppShell } from "@/app/shell/AppShell";
 import { RouteAccessGate } from "@/app/guards/RouteAccessGate";
 import { LoginPage } from "@/app/pages/LoginPage";
 import { ForbiddenPage } from "@/app/pages/ForbiddenPage";
 import { HomeRedirect } from "@/app/pages/HomeRedirect";
+import { NotFoundPage } from "@/app/pages/NotFoundPage";
 import { OwnerDashboardPage } from "@/features/owner-dashboard/OwnerDashboardPage";
 import { OwnerBranchesPage } from "@/features/owner-branches/OwnerBranchesPage";
 import { OwnerInventoryPage } from "@/features/owner-inventory/OwnerInventoryPage";
@@ -96,7 +97,7 @@ export function AppRouter() {
           <Route path="/services" element={<ServicesCatalogPage />} />
         </Route>
 
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
       </BranchProvider>
     </BrowserRouter>
