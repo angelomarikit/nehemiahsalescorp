@@ -1,3 +1,4 @@
+import { fetchInventoryByIds } from "@/lib/data/phase2/catalogInventoryResolve";
 import { getRelationalSupabase } from "@/lib/supabase/relationalClient";
 
 type RpcClient = {
@@ -115,9 +116,14 @@ export async function fetchProductConsumables(productId: string) {
   const supabase = getRelationalSupabase();
   const { data, error } = await supabase
     .from("product_consumables")
-    .select("id, inventory_item_id, qty_per_unit, inventory_items(sku, name, unit)")
+    .select("id, inventory_item_id, qty_per_unit")
     .eq("product_id", productId)
     .order("inventory_item_id");
   if (error) throw new Error(error.message);
-  return (data ?? []) as unknown as ProductConsumableRow[];
+  const rows = (data ?? []) as { id: string; inventory_item_id: string; qty_per_unit: number }[];
+  const invMap = await fetchInventoryByIds(rows.map((r) => r.inventory_item_id));
+  return rows.map((r) => ({
+    ...r,
+    inventory_items: invMap.get(r.inventory_item_id) ?? null,
+  })) as ProductConsumableRow[];
 }

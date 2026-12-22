@@ -1,4 +1,8 @@
 import { MSG_LOAD_FAILED } from "@/lib/copy/userFacing";
+import {
+  fetchInventoryByIds,
+  formatProductLinkLabel,
+} from "@/lib/data/phase2/catalogInventoryResolve";
 import { getRelationalSupabase } from "@/lib/supabase/relationalClient";
 import type { Phase1Table } from "@/types/phase1Table";
 
@@ -20,39 +24,34 @@ async function productsTable(): Promise<Phase1Table> {
   const { data, error } = await supabase
     .from("products")
     .select(
-      "sku, name, base_price, product_consumables(qty_per_unit, inventory_items(sku, name))",
+      "sku, name, base_price, inventory_item_id, product_consumables(inventory_item_id, qty_per_unit)",
     )
     .eq("is_active", true)
     .limit(50);
   if (error) throw error;
-  type Cons = { qty_per_unit: number; inventory_items: { sku: string; name: string } | null };
+  type Cons = { inventory_item_id: string; qty_per_unit: number };
   type Row = {
     sku: string;
     name: string;
     base_price: number;
+    inventory_item_id: string | null;
     product_consumables: Cons[];
   };
+  const raw = (data ?? []) as unknown as Row[];
+  const invIds = raw.flatMap((r) => {
+    const ids = (r.product_consumables ?? []).map((c) => c.inventory_item_id);
+    if (r.inventory_item_id) ids.push(r.inventory_item_id);
+    return ids;
+  });
+  const invMap = await fetchInventoryByIds(invIds);
   return {
     columns: ["SKU", "Product", "Inventory", "Price"],
-    rows: ((data ?? []) as unknown as Row[]).map((r) => {
-      const links = r.product_consumables ?? [];
-      const invLabel =
-        links.length === 0
-          ? "— not linked"
-          : links
-              .map((c) => {
-                const item = c.inventory_items;
-                if (!item) return "?";
-                return `${item.sku}×${c.qty_per_unit}`;
-              })
-              .join(", ");
-      return [
-        r.sku,
-        r.name,
-        invLabel,
-        `₱${Number(r.base_price).toLocaleString("en-PH")}`,
-      ];
-    }),
+    rows: raw.map((r) => [
+      r.sku,
+      r.name,
+      formatProductLinkLabel(r.product_consumables ?? [], r.inventory_item_id, invMap),
+      `₱${Number(r.base_price).toLocaleString("en-PH")}`,
+    ]),
   };
 }
 

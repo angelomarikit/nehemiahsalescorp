@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useBranch } from "@/app/context/BranchContext";
 import { recordExpense } from "@/lib/data/phase2/goLiveWrites";
 import { fetchExpenseCategories } from "@/lib/data/phase2/catalogWrites";
+import { userFacingError } from "@/lib/copy/userFacing";
 
 export function RecordExpenseForm({ onSaved }: { onSaved?: () => void }) {
   const { activeBranchId } = useBranch();
@@ -42,14 +43,20 @@ export function RecordExpenseForm({ onSaved }: { onSaved?: () => void }) {
         setMessage(null);
         const resolvedCategory =
           category === "__custom__" ? customCategory.trim() : category.trim();
+        const parsedAmount = Number(amount);
+        if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+          setSaving(false);
+          setMessage("Enter a valid amount greater than zero.");
+          return;
+        }
         void recordExpense({
           branchId: activeBranchId,
           category: resolvedCategory,
-          amount: Number(amount),
+          amount: parsedAmount,
         }).then((r) => {
           setSaving(false);
           if (r.error) {
-            setMessage(r.error);
+            setMessage(userFacingError(r.error));
             return;
           }
           setAmount("");

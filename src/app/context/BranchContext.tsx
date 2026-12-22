@@ -59,7 +59,9 @@ export function BranchProvider({ children }: { children: ReactNode }) {
       };
     }
 
-    const membership = session.memberships.find((m) => m.isActive);
+    const membership =
+      session.memberships.find((m) => m.isActive && m.role === "branch_admin") ??
+      session.memberships.find((m) => m.isActive);
     const branch = branches.find((b) => b.id === membership?.branchId) ?? null;
     const role = membership?.role === "branch_admin" ? "Branch admin" : "Staff";
 

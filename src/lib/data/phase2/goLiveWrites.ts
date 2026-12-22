@@ -29,6 +29,14 @@ export async function checkoutOrder(params: {
   return { paymentId: data as string, error: null };
 }
 
+function todayIsoDate(): string {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
 export async function recordExpense(params: {
   branchId: string;
   category: string;
@@ -39,7 +47,7 @@ export async function recordExpense(params: {
     p_branch_id: params.branchId,
     p_category: params.category,
     p_amount: params.amount,
-    p_expense_date: params.expenseDate ?? null,
+    p_expense_date: params.expenseDate ?? todayIsoDate(),
   });
   if (error) return { expenseId: null, error: error.message };
   return { expenseId: data as string, error: null };

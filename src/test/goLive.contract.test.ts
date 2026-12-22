@@ -6,6 +6,10 @@ const migrationPath = resolve(
   process.cwd(),
   "supabase/migrations/20251129230000_go_live_rpcs.sql",
 );
+const recordExpenseFixPath = resolve(
+  process.cwd(),
+  "supabase/migrations/20251222100000_record_expense_date_fix.sql",
+);
 
 describe("go-live migration contract", () => {
   const sql = readFileSync(migrationPath, "utf8");
@@ -28,5 +32,10 @@ describe("go-live migration contract", () => {
     expect(rules).toContain("checkout_order");
     expect(rules).toContain("complete_job_order");
     expect(rules).toContain("post_payroll_run");
+  });
+
+  it("record_expense fix coalesces null expense date", () => {
+    const sql = readFileSync(recordExpenseFixPath, "utf8");
+    expect(sql).toContain("coalesce(p_expense_date, current_date)");
   });
 });
