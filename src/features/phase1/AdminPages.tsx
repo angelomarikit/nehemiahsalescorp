@@ -4,6 +4,7 @@ import { LiveTableBlock } from "@/components/phase1/LiveTableBlock";
 import { CompleteTransferForm } from "@/components/phase2/CompleteTransferForm";
 import { RecordExpenseForm } from "@/components/phase2/RecordExpenseForm";
 import { CatalogSetupSteps } from "@/components/phase2/CatalogSetupSteps";
+import { AddProductForm } from "@/components/phase2/AddProductForm";
 import { ProductCardsGrid } from "@/components/phase2/ProductCardsGrid";
 import { AddInventoryItemForm } from "@/components/phase2/AddInventoryItemForm";
 import { BranchInventoryTable } from "@/components/phase2/BranchInventoryTable";
@@ -210,21 +211,34 @@ export function AdminServicesPage() {
 }
 export function AdminProductsPage() {
   const [refresh, setRefresh] = useState(0);
+  const [showAdd, setShowAdd] = useState(false);
   return (
     <Phase1PageLayout
       pageId="1.14"
       title="Product catalog"
-      subtitle="Link sellable products to inventory SKUs — required for automatic POS quantity deduction."
+      subtitle="Add sellable products and link them to inventory — required for automatic POS quantity deduction."
       scopeLabel={ADMIN_SCOPE}
     >
-      <div className="mb-4 rounded-xl border border-nehemiah-gold/25 bg-gradient-to-r from-nehemiah-navy to-nehemiah-charcoal px-4 py-3 text-sm text-white">
-        <p>
-          <span className="font-semibold text-nehemiah-gold">Tip:</span> Amber{" "}
-          <span className="font-medium">Set up</span> means no stock link yet — open the card, pick
-          inventory SKUs, or use <span className="font-medium">Auto-link by SKU</span> when product
-          and stock SKUs match.
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-nehemiah-gold/25 bg-gradient-to-r from-nehemiah-navy to-nehemiah-charcoal px-4 py-3 text-sm text-white">
+        <p className="min-w-0 flex-1">
+          <span className="font-semibold text-nehemiah-gold">Tip:</span> Use{" "}
+          <span className="font-medium">+ New product</span> to add a catalog line, then link stock on
+          the card (amber <span className="font-medium">Set up</span>) or match SKUs with{" "}
+          <span className="font-medium">Auto-link by SKU</span>.
         </p>
+        <button
+          type="button"
+          onClick={() => setShowAdd((v) => !v)}
+          className="shrink-0 rounded-lg border border-nehemiah-gold/50 px-3 py-1.5 text-xs font-semibold text-nehemiah-gold hover:bg-nehemiah-gold hover:text-nehemiah-navy"
+        >
+          {showAdd ? "Hide add form" : "+ New product"}
+        </button>
       </div>
+      {showAdd ? (
+        <div className="mb-4">
+          <AddProductForm onSaved={() => setRefresh((n) => n + 1)} />
+        </div>
+      ) : null}
       <CatalogSetupSteps />
       <div className="mt-4">
         <ProductCardsGrid refreshKey={refresh} onLinksSaved={() => setRefresh((n) => n + 1)} />

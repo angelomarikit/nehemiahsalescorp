@@ -22,6 +22,28 @@ export async function updateServicePrice(
   return { error: error?.message ?? null };
 }
 
+export async function upsertCatalogProduct(params: {
+  sku: string;
+  name: string;
+  categoryName?: string;
+  basePrice?: number;
+  unit?: string;
+  createInventory?: boolean;
+  inventoryItemId?: string | null;
+}): Promise<{ productId: string | null; error: string | null }> {
+  const { data, error } = await rpc().rpc("upsert_catalog_product", {
+    p_sku: params.sku.trim(),
+    p_name: params.name.trim(),
+    p_category_name: params.categoryName ?? "School/Office Supplies",
+    p_base_price: params.basePrice ?? 0,
+    p_unit: params.unit ?? "pc",
+    p_create_inventory: params.createInventory ?? false,
+    p_inventory_item_id: params.inventoryItemId ?? null,
+  });
+  if (error) return { productId: null, error: error.message };
+  return { productId: data as string, error: null };
+}
+
 export async function upsertCatalogService(params: {
   name: string;
   categoryName?: string;

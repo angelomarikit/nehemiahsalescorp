@@ -62,6 +62,13 @@ describe("product consumables migration", () => {
   it("defines multi-SKU products and service price rpc", () => {
     expect(sql).toContain("product_consumables");
     expect(sql).toContain("replace_product_consumables");
+
+    const productUpsert = readFileSync(
+      resolve(process.cwd(), "supabase/migrations/20251222120000_upsert_catalog_product.sql"),
+      "utf8",
+    );
+    expect(productUpsert).toContain("upsert_catalog_product");
+    expect(productUpsert).toContain("can_write_catalog");
     expect(sql).toContain("consume_for_product");
     expect(sql).toContain("update_service_price");
   });
