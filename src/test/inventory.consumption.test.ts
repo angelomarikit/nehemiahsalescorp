@@ -92,5 +92,14 @@ describe("product consumables migration", () => {
     );
     expect(deactivateSql).toContain("deactivate_service");
     expect(deactivateSql).toContain("can_write_catalog");
+
+    const branchOwned = readFileSync(
+      resolve(process.cwd(), "supabase/migrations/20251224100000_branch_owned_inventory.sql"),
+      "utf8",
+    );
+    expect(branchOwned).toContain("branch_id");
+    expect(branchOwned).toContain("p_branch_id");
+    expect(branchOwned).not.toContain("from public.branches b");
+    expect(branchOwned).toContain("values (p_branch_id, item_id, 0)");
   });
 });

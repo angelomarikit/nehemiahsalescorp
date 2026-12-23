@@ -35,6 +35,7 @@ export function allowedPathsForAdminNav(profile: AdminNavProfile): string[] {
       return [
         "/admin/dashboard",
         "/admin/inventory",
+        "/admin/products",
         "/pos",
         "/admin/expenses",
         "/admin/cash-closing",

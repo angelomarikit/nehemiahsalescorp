@@ -4,6 +4,7 @@ import { useAuth } from "@/app/context/AuthContext";
 import { useBranch } from "@/app/context/BranchContext";
 import { useCanManageCatalog } from "@/hooks/useCanManageCatalog";
 import { getRelationalSupabase } from "@/lib/supabase/relationalClient";
+import { inventoryItemVisibleAtBranch } from "@/lib/catalog/inventoryBranchScope";
 import {
   deactivateInventoryItem,
   updateInventoryBranchRow,
@@ -56,7 +57,7 @@ export function BranchInventoryTable({ refreshKey = 0 }: { refreshKey?: number }
     void supabase
       .from("branch_stock")
       .select(
-        "qty_on_hand, inventory_item_id, inventory_items(id, sku, name, unit, reorder_level, base_price, is_active)",
+        "qty_on_hand, inventory_item_id, inventory_items(id, sku, name, unit, reorder_level, base_price, is_active, branch_id)",
       )
       .eq("branch_id", activeBranchId)
       .then(({ data, error: qErr }) => {
@@ -76,10 +77,15 @@ export function BranchInventoryTable({ refreshKey = 0 }: { refreshKey?: number }
             reorder_level: number;
             base_price: number;
             is_active: boolean;
+            branch_id: string | null;
           } | null;
         };
         const next = ((data ?? []) as unknown as Raw[])
-          .filter((r) => r.inventory_items?.is_active)
+          .filter(
+            (r) =>
+              r.inventory_items?.is_active &&
+              inventoryItemVisibleAtBranch(r.inventory_items.branch_id, activeBranchId),
+          )
           .map((r) => {
             const item = r.inventory_items!;
             const qty = Number(r.qty_on_hand);

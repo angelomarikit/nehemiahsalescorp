@@ -50,6 +50,7 @@ export async function deactivateService(serviceId: string): Promise<{ error: str
 }
 
 export async function upsertCatalogProduct(params: {
+  branchId: string;
   sku: string;
   name: string;
   categoryName?: string;
@@ -66,6 +67,7 @@ export async function upsertCatalogProduct(params: {
     p_unit: params.unit ?? "pc",
     p_create_inventory: params.createInventory ?? false,
     p_inventory_item_id: params.inventoryItemId ?? null,
+    p_branch_id: params.branchId,
   });
   if (error) return { productId: null, error: error.message };
   return { productId: data as string, error: null };
@@ -88,6 +90,7 @@ export async function upsertCatalogService(params: {
 }
 
 export async function createInventoryItem(params: {
+  branchId: string;
   sku?: string;
   name: string;
   category?: string;
@@ -97,6 +100,7 @@ export async function createInventoryItem(params: {
   isSellable?: boolean;
 }): Promise<{ itemId: string | null; error: string | null }> {
   const { data, error } = await rpc().rpc("create_inventory_item", {
+    p_branch_id: params.branchId,
     p_sku: params.sku?.trim() || null,
     p_name: params.name,
     p_category: params.category ?? "Supplies",

@@ -143,6 +143,7 @@ describe("evaluateRouteAccess", () => {
 
   it("supplies main admin has trimmed routes", () => {
     expect(check("/admin/inventory", suppliesAdmin)).toEqual({ allowed: true });
+    expect(check("/admin/products", suppliesAdmin)).toEqual({ allowed: true });
     expect(check("/admin/expenses", suppliesAdmin)).toEqual({ allowed: true });
     expect(check("/admin/transfers", suppliesAdmin)).toEqual({
       allowed: false,

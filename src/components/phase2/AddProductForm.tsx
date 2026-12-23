@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { useBranch } from "@/app/context/BranchContext";
 import { getRelationalSupabase } from "@/lib/supabase/relationalClient";
+import { inventoryItemsBranchOrFilter } from "@/lib/catalog/inventoryBranchScope";
 import { upsertCatalogProduct } from "@/lib/data/phase2/catalogWrites";
 import { useCanManageCatalog } from "@/hooks/useCanManageCatalog";
 import { useAuth } from "@/app/context/AuthContext";
@@ -15,6 +17,7 @@ export function AddProductForm({
 }) {
   const canManage = useCanManageCatalog();
   const { session } = useAuth();
+  const { activeBranchId } = useBranch();
   const canWrite = canManage || Boolean(session?.isOwner);
 
   const [categories, setCategories] = useState<CatOpt[]>([]);
@@ -40,10 +43,15 @@ export function AddProductForm({
         setCategories(cats);
         if (cats[0]?.name) setCategoryName(cats[0].name);
       });
+    if (!activeBranchId) {
+      setInventory([]);
+      return;
+    }
     void supabase
       .from("inventory_items")
       .select("id, sku, name, unit")
       .eq("is_active", true)
+      .or(inventoryItemsBranchOrFilter(activeBranchId))
       .order("sku")
       .then(({ data }) =>
         setInventory(
@@ -53,13 +61,21 @@ export function AddProductForm({
           })),
         ),
       );
-  }, []);
+  }, [activeBranchId]);
 
   if (!canWrite) {
     return (
       <p className="text-sm text-nehemiah-text-muted">
         Ask your branch admin to add new products, or request catalog permission on your staff
         account.
+      </p>
+    );
+  }
+
+  if (!activeBranchId) {
+    return (
+      <p className="text-sm text-nehemiah-text-muted">
+        Select an operational branch before adding products (owner: Owner → Branches).
       </p>
     );
   }
@@ -74,6 +90,7 @@ export function AddProductForm({
         setSaving(true);
         setMessage(null);
         void upsertCatalogProduct({
+          branchId: activeBranchId,
           sku,
           name,
           categoryName,

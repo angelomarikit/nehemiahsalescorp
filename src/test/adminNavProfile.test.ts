@@ -12,11 +12,13 @@ describe("adminNav profiles", () => {
     expect(items.map((i) => i.to)).toEqual([
       "/admin/dashboard",
       "/admin/inventory",
+      "/admin/products",
       "/pos",
       "/admin/expenses",
       "/admin/cash-closing",
     ]);
     expect(branchAdminMayAccessPath("supplies", "/admin/inventory")).toBe(true);
+    expect(branchAdminMayAccessPath("supplies", "/admin/products")).toBe(true);
     expect(branchAdminMayAccessPath("supplies", "/admin/transfers")).toBe(false);
     expect(branchAdminMayAccessPath("supplies", "/services")).toBe(false);
   });

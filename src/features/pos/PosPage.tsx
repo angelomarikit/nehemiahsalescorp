@@ -5,6 +5,8 @@ import { useAuth } from "@/app/context/AuthContext";
 import { useBranch } from "@/app/context/BranchContext";
 import { getRelationalSupabase } from "@/lib/supabase/relationalClient";
 import { checkoutOrder } from "@/lib/data/phase2/goLiveWrites";
+import { inventoryItemsBranchOrFilter } from "@/lib/catalog/inventoryBranchScope";
+import { useCanManageCatalog } from "@/hooks/useCanManageCatalog";
 import { usePosCatalogMode } from "@/hooks/usePosCatalogMode";
 import { useEffect, useMemo, useState } from "react";
 import { formatPhp } from "@/lib/format/money";
@@ -39,6 +41,7 @@ export function PosPage() {
   const { isConfigured, session } = useAuth();
   const { activeBranchId, activeBranchLabel } = useBranch();
   const posCatalogMode = usePosCatalogMode();
+  const canManageCatalog = useCanManageCatalog();
   const [tab, setTab] = useState<PosTab>("services");
   const [search, setSearch] = useState("");
   const [channel, setChannel] = useState<(typeof PAYMENT_CHANNELS)[number]["id"]>("cash");
@@ -120,7 +123,13 @@ export function PosPage() {
               .eq("is_active", true)
           : Promise.resolve({ data: [], error: null }),
         loadProductsStock
-          ? supabase.from("inventory_items").select("id, name, base_price, sku").eq("is_active", true)
+          ? activeBranchId
+            ? supabase
+                .from("inventory_items")
+                .select("id, name, base_price, sku, branch_id")
+                .eq("is_active", true)
+                .or(inventoryItemsBranchOrFilter(activeBranchId))
+            : Promise.resolve({ data: [], error: null })
           : Promise.resolve({ data: [], error: null }),
         loadServices
           ? supabase.from("service_consumables").select("service_id")
@@ -343,6 +352,21 @@ export function PosPage() {
                 </span>
               </label>
             </div>
+
+            {posCatalogMode === "supplies_retail" && tab === "products" && canManageCatalog ? (
+              <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-nehemiah-text-muted">
+                <Link
+                  to="/admin/products"
+                  className="inline-flex rounded-lg border border-nehemiah-gold/60 bg-nehemiah-navy px-3 py-1.5 text-xs font-semibold text-nehemiah-gold hover:bg-nehemiah-charcoal"
+                >
+                  + New product
+                </Link>
+                <span>
+                  Sellable catalog lines live here after you add them on Product catalog. Use the
+                  Stock tab for raw SKUs only.
+                </span>
+              </p>
+            ) : null}
 
             {searchActive ? (
               <p className="mt-3 text-xs font-medium text-nehemiah-gold-dim">

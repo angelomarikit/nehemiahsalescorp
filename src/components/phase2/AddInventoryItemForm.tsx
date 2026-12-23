@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useBranch } from "@/app/context/BranchContext";
 import { createInventoryItem } from "@/lib/data/phase2/catalogWrites";
 import { useCanManageCatalog } from "@/hooks/useCanManageCatalog";
 import { useAuth } from "@/app/context/AuthContext";
@@ -6,6 +7,7 @@ import { useAuth } from "@/app/context/AuthContext";
 export function AddInventoryItemForm({ onSaved }: { onSaved?: () => void }) {
   const canManage = useCanManageCatalog();
   const { session } = useAuth();
+  const { activeBranchId } = useBranch();
   const canWrite = canManage || Boolean(session?.isOwner);
 
   const [name, setName] = useState("");
@@ -20,6 +22,15 @@ export function AddInventoryItemForm({ onSaved }: { onSaved?: () => void }) {
     return null;
   }
 
+  if (!activeBranchId) {
+    return (
+      <p className="mb-4 text-sm text-nehemiah-text-muted">
+        Select an operational branch (owner: pick a branch on Owner → Branches) before adding stock
+        SKUs.
+      </p>
+    );
+  }
+
   return (
     <form
       className="mb-4 rounded-xl border border-nehemiah-gold/30 bg-slate-50 p-4"
@@ -28,6 +39,7 @@ export function AddInventoryItemForm({ onSaved }: { onSaved?: () => void }) {
         setSaving(true);
         setMessage(null);
         void createInventoryItem({
+          branchId: activeBranchId,
           name,
           category,
           unit,
@@ -42,7 +54,9 @@ export function AddInventoryItemForm({ onSaved }: { onSaved?: () => void }) {
           }
           setName("");
           setBasePrice("");
-          setMessage("Item added — appears on POS Stock tab and inventory table (0 on hand).");
+          setMessage(
+            "Item added for this branch only — adjust quantity below; POS Stock shows it here.",
+          );
           onSaved?.();
         });
       }}
@@ -58,7 +72,7 @@ export function AddInventoryItemForm({ onSaved }: { onSaved?: () => void }) {
         </button>
       </div>
       <p className="mt-1 text-xs text-nehemiah-text-muted">
-        SKU is generated automatically. All active items show on POS → Stock.
+        SKU is generated automatically. New items belong to this branch only (not shared hubs).
       </p>
       <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
         <input

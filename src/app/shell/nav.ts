@@ -83,6 +83,7 @@ const adminNavFull: NavItem[] = [
 const adminNavSupplies: NavItem[] = [
   { label: "Dashboard", to: "/admin/dashboard", pageId: "1.12" },
   { label: "Inventory", to: "/admin/inventory", pageId: "1.15" },
+  { label: "Product catalog", to: "/admin/products", pageId: "1.14" },
   { label: "POS", to: "/pos", pageId: "1.17" },
   { label: "Expenses", to: "/admin/expenses", pageId: "1.20" },
   { label: "Cash closing", to: "/admin/cash-closing", pageId: "1.21" },
