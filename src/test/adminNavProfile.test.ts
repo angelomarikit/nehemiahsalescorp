@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { adminNavForProfile } from "@/app/shell/nav";
-import { branchAdminMayAccessPath } from "@/lib/auth/adminNavProfile";
+import {
+  branchAdminMayAccessPath,
+  posCatalogModeForBranchCode,
+  posCatalogModeFromAdminNav,
+} from "@/lib/auth/adminNavProfile";
 
 describe("adminNav profiles", () => {
   it("supplies nav order and routes", () => {
@@ -26,5 +30,13 @@ describe("adminNav profiles", () => {
   it("full campus admin retains all admin routes", () => {
     expect(branchAdminMayAccessPath("full", "/admin/staff")).toBe(true);
     expect(branchAdminMayAccessPath("full", "/jobs")).toBe(true);
+  });
+
+  it("maps POS catalog mode per main hub", () => {
+    expect(posCatalogModeForBranchCode("NEHEMIAH-PRODUCTION-MAIN")).toBe("services_only");
+    expect(posCatalogModeForBranchCode("NEHEMIAH-SUPPLIES-MAIN")).toBe("supplies_retail");
+    expect(posCatalogModeForBranchCode("NVSU-BAYOMBONG")).toBe("full");
+    expect(posCatalogModeFromAdminNav("production")).toBe("services_only");
+    expect(posCatalogModeFromAdminNav("supplies")).toBe("supplies_retail");
   });
 });

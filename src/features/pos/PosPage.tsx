@@ -5,6 +5,7 @@ import { useAuth } from "@/app/context/AuthContext";
 import { useBranch } from "@/app/context/BranchContext";
 import { getRelationalSupabase } from "@/lib/supabase/relationalClient";
 import { checkoutOrder } from "@/lib/data/phase2/goLiveWrites";
+import { usePosCatalogMode } from "@/hooks/usePosCatalogMode";
 import { useEffect, useMemo, useState } from "react";
 import { formatPhp } from "@/lib/format/money";
 
@@ -32,10 +33,13 @@ const PAYMENT_CHANNELS = [
   { id: "card", label: "Card" },
 ] as const;
 
+type PosTab = "services" | "products" | "stock";
+
 export function PosPage() {
   const { isConfigured, session } = useAuth();
   const { activeBranchId, activeBranchLabel } = useBranch();
-  const [tab, setTab] = useState<"services" | "products" | "stock">("services");
+  const posCatalogMode = usePosCatalogMode();
+  const [tab, setTab] = useState<PosTab>("services");
   const [search, setSearch] = useState("");
   const [channel, setChannel] = useState<(typeof PAYMENT_CHANNELS)[number]["id"]>("cash");
   const [services, setServices] = useState<CatalogLine[]>([]);
@@ -49,6 +53,51 @@ export function PosPage() {
   );
   const [checkingOut, setCheckingOut] = useState(false);
 
+  const catalogTabs = useMemo((): { id: PosTab; label: string }[] => {
+    if (posCatalogMode === "services_only") {
+      return [{ id: "services", label: "Services" }];
+    }
+    if (posCatalogMode === "supplies_retail") {
+      return [
+        { id: "products", label: "Products" },
+        { id: "stock", label: "Stock" },
+      ];
+    }
+    return [
+      { id: "services", label: "Services" },
+      { id: "products", label: "Products" },
+      { id: "stock", label: "Stock" },
+    ];
+  }, [posCatalogMode]);
+
+  const allowedCatalogKinds = useMemo((): CatalogKind[] => {
+    if (posCatalogMode === "services_only") return ["service"];
+    if (posCatalogMode === "supplies_retail") return ["product", "inventory"];
+    return ["service", "product", "inventory"];
+  }, [posCatalogMode]);
+
+  useEffect(() => {
+    if (posCatalogMode === "services_only") {
+      setTab("services");
+    } else if (posCatalogMode === "supplies_retail") {
+      setTab((current) => (current === "services" ? "products" : current));
+    }
+  }, [posCatalogMode]);
+
+  const posSubtitle =
+    posCatalogMode === "services_only"
+      ? "Production branch — services only · materials deduct on checkout"
+      : posCatalogMode === "supplies_retail"
+        ? "Supplies branch — products and stock only"
+        : "Tap items to add · edit unit price in cart · stock deducts on complete";
+
+  const searchPlaceholder =
+    posCatalogMode === "services_only"
+      ? "Search services…"
+      : posCatalogMode === "supplies_retail"
+        ? "Search products and stock…"
+        : "Search services, products, stock…";
+
   useEffect(() => {
     if (!isConfigured) {
       setLoading(false);
@@ -56,15 +105,26 @@ export function PosPage() {
     }
     setLoading(true);
     const supabase = getRelationalSupabase();
+    const loadServices = posCatalogMode !== "supplies_retail";
+    const loadProductsStock = posCatalogMode !== "services_only";
+
     void (async () => {
       const [svc, prod, stock, recipes] = await Promise.all([
-        supabase.from("services").select("id, name, base_price").eq("is_active", true),
-        supabase
-          .from("products")
-          .select("id, name, base_price, inventory_item_id")
-          .eq("is_active", true),
-        supabase.from("inventory_items").select("id, name, base_price, sku").eq("is_active", true),
-        supabase.from("service_consumables").select("service_id"),
+        loadServices
+          ? supabase.from("services").select("id, name, base_price").eq("is_active", true)
+          : Promise.resolve({ data: [], error: null }),
+        loadProductsStock
+          ? supabase
+              .from("products")
+              .select("id, name, base_price, inventory_item_id")
+              .eq("is_active", true)
+          : Promise.resolve({ data: [], error: null }),
+        loadProductsStock
+          ? supabase.from("inventory_items").select("id, name, base_price, sku").eq("is_active", true)
+          : Promise.resolve({ data: [], error: null }),
+        loadServices
+          ? supabase.from("service_consumables").select("service_id")
+          : Promise.resolve({ data: [], error: null }),
       ]);
       if (svc.error || prod.error || stock.error) {
         setError(
@@ -123,7 +183,7 @@ export function PosPage() {
       );
       setLoading(false);
     })();
-  }, [isConfigured, activeBranchId]);
+  }, [isConfigured, activeBranchId, posCatalogMode]);
 
   const allCatalog = useMemo(
     () => [...services, ...products, ...stockItems],
@@ -134,11 +194,14 @@ export function PosPage() {
 
   const filteredCatalog = useMemo(() => {
     const q = search.trim().toLowerCase();
+    const inScope = (item: CatalogLine) => allowedCatalogKinds.includes(item.catalogKind);
     if (!q) {
-      return tab === "services" ? services : tab === "products" ? products : stockItems;
+      const list =
+        tab === "services" ? services : tab === "products" ? products : stockItems;
+      return list.filter(inScope);
     }
-    return allCatalog.filter((item) => item.name.toLowerCase().includes(q));
-  }, [allCatalog, products, search, services, stockItems, tab]);
+    return allCatalog.filter((item) => inScope(item) && item.name.toLowerCase().includes(q));
+  }, [allCatalog, allowedCatalogKinds, products, search, services, stockItems, tab]);
 
   const catalogKindToLineType = (kind: CatalogKind): CartLine["lineType"] => kind;
 
@@ -199,9 +262,7 @@ export function PosPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-nehemiah-text sm:text-3xl">
             New sale
           </h1>
-          <p className="mt-1 text-sm text-nehemiah-text-muted">
-            Tap items to add · edit unit price in cart · stock deducts on complete
-          </p>
+          <p className="mt-1 text-sm text-nehemiah-text-muted">{posSubtitle}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {branchReady && activeBranchLabel ? (
@@ -234,7 +295,7 @@ export function PosPage() {
 
       {loading ? (
         <div className="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-nehemiah-border">
-          <Phase1Loading variant="card" label="Loading catalog" sublabel="Products & services for this branch" />
+          <Phase1Loading variant="card" label="Loading catalog" sublabel={posSubtitle} />
         </div>
       ) : null}
       {error ? <Phase1Error message={error} /> : null}
@@ -248,13 +309,7 @@ export function PosPage() {
                 role="tablist"
                 aria-label="Catalog type"
               >
-                {(
-                  [
-                    { id: "services", label: "Services" },
-                    { id: "products", label: "Products" },
-                    { id: "stock", label: "Stock" },
-                  ] as const
-                ).map((t) => (
+                {catalogTabs.map((t) => (
                   <button
                     key={t.id}
                     type="button"
@@ -277,7 +332,7 @@ export function PosPage() {
                   type="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search services, products, stock…"
+                  placeholder={searchPlaceholder}
                   className="w-full rounded-xl border border-nehemiah-border bg-slate-50 py-2.5 pr-3 pl-10 text-sm outline-none ring-nehemiah-blue transition-shadow focus:bg-white focus:ring-2"
                 />
                 <span
@@ -291,7 +346,7 @@ export function PosPage() {
 
             {searchActive ? (
               <p className="mt-3 text-xs font-medium text-nehemiah-gold-dim">
-                Showing matches across services, products, and stock ({filteredCatalog.length})
+                Showing {filteredCatalog.length} match{filteredCatalog.length === 1 ? "" : "es"}
               </p>
             ) : null}
 

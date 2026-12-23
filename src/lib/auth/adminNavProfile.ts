@@ -63,3 +63,23 @@ export function branchAdminMayAccessPath(profile: AdminNavProfile, pathname: str
   const allowed = allowedPathsForAdminNav(profile);
   return allowed.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
+
+/** POS catalog tabs for each main hub (campus branches use full catalog). */
+export type PosCatalogMode = "full" | "services_only" | "supplies_retail";
+
+export function posCatalogModeForBranchCode(code: string | null | undefined): PosCatalogMode {
+  switch (code) {
+    case "NEHEMIAH-PRODUCTION-MAIN":
+      return "services_only";
+    case "NEHEMIAH-SUPPLIES-MAIN":
+      return "supplies_retail";
+    default:
+      return "full";
+  }
+}
+
+export function posCatalogModeFromAdminNav(profile: AdminNavProfile): PosCatalogMode | null {
+  if (profile === "production") return "services_only";
+  if (profile === "supplies") return "supplies_retail";
+  return null;
+}
