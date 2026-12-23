@@ -4,7 +4,15 @@ import { Phase1Loading } from "@/components/phase1/Phase1States";
 import { ServiceRecipeEditor } from "@/components/phase2/ServiceRecipeEditor";
 import { useCanEditServicePrice } from "@/hooks/useCanEditServicePrice";
 import { useCanManageCatalog } from "@/hooks/useCanManageCatalog";
-import { updateServiceName, updateServicePrice } from "@/lib/data/phase2/catalogWrites";
+import {
+  updateServiceName,
+  updateServicePrice,
+  updateServicePriceMethod,
+} from "@/lib/data/phase2/catalogWrites";
+import {
+  priceMethodSelectValue,
+  SERVICE_PRICE_METHOD_PRESETS,
+} from "@/lib/catalog/servicePriceMethods";
 import { userFacingError } from "@/lib/copy/userFacing";
 import { formatPhp } from "@/lib/format/money";
 
@@ -42,6 +50,10 @@ export function ServiceCardsGrid({
   const [nameDraft, setNameDraft] = useState("");
   const [nameSaving, setNameSaving] = useState(false);
   const [nameMessage, setNameMessage] = useState<string | null>(null);
+  const [methodSelect, setMethodSelect] = useState("flat");
+  const [customMethodDraft, setCustomMethodDraft] = useState("");
+  const [methodSaving, setMethodSaving] = useState(false);
+  const [methodMessage, setMethodMessage] = useState<string | null>(null);
   const canEditPrice = useCanEditServicePrice();
   const canManageMaterials = useCanManageCatalog();
 
@@ -103,6 +115,14 @@ export function ServiceCardsGrid({
     setPriceMessage(null);
     setNameDraft(selected.name);
     setNameMessage(null);
+    const currentMethod = selected.price_method || "flat";
+    setMethodSelect(priceMethodSelectValue(currentMethod, SERVICE_PRICE_METHOD_PRESETS));
+    setCustomMethodDraft(
+      priceMethodSelectValue(currentMethod, SERVICE_PRICE_METHOD_PRESETS) === "__custom__"
+        ? currentMethod
+        : "",
+    );
+    setMethodMessage(null);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setSelected(null);
     };
@@ -121,6 +141,18 @@ export function ServiceCardsGrid({
     setRows((prev) => prev.map((r) => (r.id === serviceId ? { ...r, name } : r)));
     setSelected((prev) => (prev && prev.id === serviceId ? { ...prev, name } : prev));
   };
+
+  const patchServicePriceMethod = (serviceId: string, priceMethod: string) => {
+    setRows((prev) =>
+      prev.map((r) => (r.id === serviceId ? { ...r, price_method: priceMethod } : r)),
+    );
+    setSelected((prev) =>
+      prev && prev.id === serviceId ? { ...prev, price_method: priceMethod } : prev,
+    );
+  };
+
+  const resolvedPriceMethod =
+    methodSelect === "__custom__" ? customMethodDraft.trim() : methodSelect.trim();
 
   if (loading) {
     return <Phase1Loading variant="card" label="Loading services" />;
@@ -300,6 +332,84 @@ export function ServiceCardsGrid({
                 {nameMessage ? (
                   <p className="mt-2 text-xs text-nehemiah-text-muted" role="status">
                     {nameMessage}
+                  </p>
+                ) : null}
+              </div>
+
+              <div>
+                <h3 className="text-sm font-semibold text-nehemiah-text">Pricing unit</h3>
+                <p className="mt-0.5 text-xs text-nehemiah-text-muted">
+                  Label shown after the amount on cards and POS (e.g. per piece, flat, per job).
+                </p>
+                {canEditPrice ? (
+                  <div className="mt-2 flex flex-wrap items-end gap-2">
+                    <label className="min-w-[10rem] flex-1 text-sm">
+                      <span className="sr-only">Pricing unit</span>
+                      <select
+                        className="w-full rounded-lg border border-nehemiah-border px-3 py-2.5 text-sm"
+                        value={methodSelect}
+                        onChange={(e) => setMethodSelect(e.target.value)}
+                      >
+                        {SERVICE_PRICE_METHOD_PRESETS.map((m) => (
+                          <option key={m} value={m}>
+                            {m}
+                          </option>
+                        ))}
+                        <option value="__custom__">Other…</option>
+                      </select>
+                    </label>
+                    {methodSelect === "__custom__" ? (
+                      <label className="min-w-[10rem] flex-1 text-sm">
+                        <span className="sr-only">Custom pricing unit</span>
+                        <input
+                          type="text"
+                          className="w-full rounded-lg border border-nehemiah-border px-3 py-2.5 text-sm"
+                          value={customMethodDraft}
+                          onChange={(e) => setCustomMethodDraft(e.target.value)}
+                          placeholder="e.g. per color"
+                        />
+                      </label>
+                    ) : null}
+                    <button
+                      type="button"
+                      disabled={
+                        methodSaving ||
+                        !resolvedPriceMethod ||
+                        resolvedPriceMethod === selected.price_method
+                      }
+                      className="rounded-lg border border-nehemiah-border bg-white px-4 py-2.5 text-sm font-semibold text-nehemiah-navy hover:bg-slate-50 disabled:opacity-50"
+                      onClick={() => {
+                        if (
+                          !resolvedPriceMethod ||
+                          resolvedPriceMethod === selected.price_method
+                        ) {
+                          return;
+                        }
+                        setMethodSaving(true);
+                        setMethodMessage(null);
+                        void updateServicePriceMethod(selected.id, resolvedPriceMethod).then(
+                          (r) => {
+                            setMethodSaving(false);
+                            if (r.error) {
+                              setMethodMessage(userFacingError(r.error));
+                              return;
+                            }
+                            patchServicePriceMethod(selected.id, resolvedPriceMethod);
+                            setMethodMessage("Pricing unit saved.");
+                            onRecipeSaved?.();
+                          },
+                        );
+                      }}
+                    >
+                      {methodSaving ? "Saving…" : "Save unit"}
+                    </button>
+                  </div>
+                ) : (
+                  <p className="mt-2 text-sm font-medium text-nehemiah-navy">{selected.price_method}</p>
+                )}
+                {methodMessage ? (
+                  <p className="mt-2 text-xs text-nehemiah-text-muted" role="status">
+                    {methodMessage}
                   </p>
                 ) : null}
               </div>

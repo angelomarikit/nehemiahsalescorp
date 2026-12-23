@@ -38,6 +38,7 @@ export const PAGE_CONTRACTS: PageContract[] = [
       "upsert_catalog_service",
       "update_service_price",
       "update_service_name",
+      "update_service_price_method",
     ],
     notes: "Shared services catalog for owner, admin, and staff.",
   },

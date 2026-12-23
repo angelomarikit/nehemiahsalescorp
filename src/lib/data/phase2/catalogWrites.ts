@@ -33,6 +33,17 @@ export async function updateServiceName(
   return { error: error?.message ?? null };
 }
 
+export async function updateServicePriceMethod(
+  serviceId: string,
+  priceMethod: string,
+): Promise<{ error: string | null }> {
+  const { error } = await rpc().rpc("update_service_price_method", {
+    p_service_id: serviceId,
+    p_price_method: priceMethod,
+  });
+  return { error: error?.message ?? null };
+}
+
 export async function upsertCatalogProduct(params: {
   sku: string;
   name: string;
