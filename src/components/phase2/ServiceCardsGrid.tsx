@@ -4,7 +4,8 @@ import { Phase1Loading } from "@/components/phase1/Phase1States";
 import { ServiceRecipeEditor } from "@/components/phase2/ServiceRecipeEditor";
 import { useCanEditServicePrice } from "@/hooks/useCanEditServicePrice";
 import { useCanManageCatalog } from "@/hooks/useCanManageCatalog";
-import { updateServicePrice } from "@/lib/data/phase2/catalogWrites";
+import { updateServiceName, updateServicePrice } from "@/lib/data/phase2/catalogWrites";
+import { userFacingError } from "@/lib/copy/userFacing";
 import { formatPhp } from "@/lib/format/money";
 
 type Consumable = {
@@ -38,6 +39,9 @@ export function ServiceCardsGrid({
   const [priceDraft, setPriceDraft] = useState("");
   const [priceSaving, setPriceSaving] = useState(false);
   const [priceMessage, setPriceMessage] = useState<string | null>(null);
+  const [nameDraft, setNameDraft] = useState("");
+  const [nameSaving, setNameSaving] = useState(false);
+  const [nameMessage, setNameMessage] = useState<string | null>(null);
   const canEditPrice = useCanEditServicePrice();
   const canManageMaterials = useCanManageCatalog();
 
@@ -97,6 +101,8 @@ export function ServiceCardsGrid({
     if (!selected) return;
     setPriceDraft(String(selected.base_price));
     setPriceMessage(null);
+    setNameDraft(selected.name);
+    setNameMessage(null);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setSelected(null);
     };
@@ -109,6 +115,11 @@ export function ServiceCardsGrid({
       prev.map((r) => (r.id === serviceId ? { ...r, base_price: basePrice } : r)),
     );
     setSelected((prev) => (prev && prev.id === serviceId ? { ...prev, base_price: basePrice } : prev));
+  };
+
+  const patchServiceName = (serviceId: string, name: string) => {
+    setRows((prev) => prev.map((r) => (r.id === serviceId ? { ...r, name } : r)));
+    setSelected((prev) => (prev && prev.id === serviceId ? { ...prev, name } : prev));
   };
 
   if (loading) {
@@ -240,6 +251,59 @@ export function ServiceCardsGrid({
             </div>
 
             <div className="mt-4 space-y-5">
+              <div>
+                <h3 className="text-sm font-semibold text-nehemiah-text">Service name</h3>
+                <p className="mt-0.5 text-xs text-nehemiah-text-muted">
+                  Shown on this catalog and at POS. Requires catalog permission.
+                </p>
+                {canManageMaterials ? (
+                  <div className="mt-2 flex flex-wrap items-end gap-2">
+                    <label className="min-w-[12rem] flex-1 text-sm">
+                      <span className="sr-only">Service name</span>
+                      <input
+                        type="text"
+                        required
+                        className="w-full rounded-lg border border-nehemiah-border px-3 py-2.5 text-sm"
+                        value={nameDraft}
+                        onChange={(e) => setNameDraft(e.target.value)}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      disabled={
+                        nameSaving || !nameDraft.trim() || nameDraft.trim() === selected.name
+                      }
+                      className="rounded-lg border border-nehemiah-border bg-white px-4 py-2.5 text-sm font-semibold text-nehemiah-navy hover:bg-slate-50 disabled:opacity-50"
+                      onClick={() => {
+                        const next = nameDraft.trim();
+                        if (!next || next === selected.name) return;
+                        setNameSaving(true);
+                        setNameMessage(null);
+                        void updateServiceName(selected.id, next).then((r) => {
+                          setNameSaving(false);
+                          if (r.error) {
+                            setNameMessage(userFacingError(r.error));
+                            return;
+                          }
+                          patchServiceName(selected.id, next);
+                          setNameMessage("Name saved.");
+                          onRecipeSaved?.();
+                        });
+                      }}
+                    >
+                      {nameSaving ? "Saving…" : "Save name"}
+                    </button>
+                  </div>
+                ) : (
+                  <p className="mt-2 text-sm font-medium text-nehemiah-navy">{selected.name}</p>
+                )}
+                {nameMessage ? (
+                  <p className="mt-2 text-xs text-nehemiah-text-muted" role="status">
+                    {nameMessage}
+                  </p>
+                ) : null}
+              </div>
+
               <div>
                 <h3 className="text-sm font-semibold text-nehemiah-text">List price</h3>
                 <p className="mt-0.5 text-xs text-nehemiah-text-muted">

@@ -71,5 +71,12 @@ describe("product consumables migration", () => {
     expect(productUpsert).toContain("can_write_catalog");
     expect(sql).toContain("consume_for_product");
     expect(sql).toContain("update_service_price");
+
+    const renameSql = readFileSync(
+      resolve(process.cwd(), "supabase/migrations/20251223150000_update_service_name.sql"),
+      "utf8",
+    );
+    expect(renameSql).toContain("update_service_name");
+    expect(renameSql).toContain("can_write_catalog");
   });
 });

@@ -37,6 +37,7 @@ export const PAGE_CONTRACTS: PageContract[] = [
       "replace_service_consumables",
       "upsert_catalog_service",
       "update_service_price",
+      "update_service_name",
     ],
     notes: "Shared services catalog for owner, admin, and staff.",
   },
