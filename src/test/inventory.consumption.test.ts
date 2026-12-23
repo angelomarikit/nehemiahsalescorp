@@ -85,5 +85,12 @@ describe("product consumables migration", () => {
     );
     expect(methodSql).toContain("update_service_price_method");
     expect(methodSql).toContain("can_edit_service_price");
+
+    const deactivateSql = readFileSync(
+      resolve(process.cwd(), "supabase/migrations/20251223170000_deactivate_service.sql"),
+      "utf8",
+    );
+    expect(deactivateSql).toContain("deactivate_service");
+    expect(deactivateSql).toContain("can_write_catalog");
   });
 });

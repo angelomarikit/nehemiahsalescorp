@@ -44,6 +44,11 @@ export async function updateServicePriceMethod(
   return { error: error?.message ?? null };
 }
 
+export async function deactivateService(serviceId: string): Promise<{ error: string | null }> {
+  const { error } = await rpc().rpc("deactivate_service", { p_service_id: serviceId });
+  return { error: error?.message ?? null };
+}
+
 export async function upsertCatalogProduct(params: {
   sku: string;
   name: string;

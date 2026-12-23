@@ -6,6 +6,7 @@ import { useCanEditServicePrice } from "@/hooks/useCanEditServicePrice";
 import { useCanManageCatalog } from "@/hooks/useCanManageCatalog";
 import {
   updateServiceName,
+  deactivateService,
   updateServicePrice,
   updateServicePriceMethod,
 } from "@/lib/data/phase2/catalogWrites";
@@ -54,6 +55,8 @@ export function ServiceCardsGrid({
   const [customMethodDraft, setCustomMethodDraft] = useState("");
   const [methodSaving, setMethodSaving] = useState(false);
   const [methodMessage, setMethodMessage] = useState<string | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteMessage, setDeleteMessage] = useState<string | null>(null);
   const canEditPrice = useCanEditServicePrice();
   const canManageMaterials = useCanManageCatalog();
 
@@ -123,6 +126,7 @@ export function ServiceCardsGrid({
         : "",
     );
     setMethodMessage(null);
+    setDeleteMessage(null);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setSelected(null);
     };
@@ -491,6 +495,48 @@ export function ServiceCardsGrid({
                   </div>
                 )}
               </div>
+
+              {canManageMaterials ? (
+                <div className="border-t border-nehemiah-border pt-4">
+                  <h3 className="text-sm font-semibold text-nehemiah-text">Remove service</h3>
+                  <p className="mt-0.5 text-xs text-nehemiah-text-muted">
+                    Hides this offering from the catalog and POS. Past orders that used it are kept.
+                  </p>
+                  <button
+                    type="button"
+                    disabled={deleteBusy}
+                    className="mt-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-800 hover:bg-red-100 disabled:opacity-50"
+                    onClick={() => {
+                      if (
+                        !window.confirm(
+                          `Remove “${selected.name}” from the catalog? It will no longer appear at POS.`,
+                        )
+                      ) {
+                        return;
+                      }
+                      setDeleteBusy(true);
+                      setDeleteMessage(null);
+                      void deactivateService(selected.id).then((r) => {
+                        setDeleteBusy(false);
+                        if (r.error) {
+                          setDeleteMessage(userFacingError(r.error));
+                          return;
+                        }
+                        setRows((prev) => prev.filter((row) => row.id !== selected.id));
+                        setSelected(null);
+                        onRecipeSaved?.();
+                      });
+                    }}
+                  >
+                    {deleteBusy ? "Removing…" : "Delete service"}
+                  </button>
+                  {deleteMessage ? (
+                    <p className="mt-2 text-xs text-red-700" role="alert">
+                      {deleteMessage}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
           </div>
         </div>
