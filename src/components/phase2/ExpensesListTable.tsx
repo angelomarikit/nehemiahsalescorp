@@ -65,7 +65,11 @@ export function ExpensesListTable({
 
   if (loading) return <Phase1Loading />;
   if (error) return <Phase1Error message={error} onRetry={load} />;
-  if (rows.length === 0) return <Phase1Empty message="No expenses yet." />;
+  if (rows.length === 0) {
+    return (
+      <Phase1Empty message="No expenses for this branch yet. Use the form above — category plus a numeric amount in pesos (not text labels like “sample”)." />
+    );
+  }
 
   return (
     <div className="overflow-x-auto rounded-2xl border border-nehemiah-border bg-white p-4">

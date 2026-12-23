@@ -66,10 +66,15 @@ export function RecordExpenseForm({ onSaved }: { onSaved?: () => void }) {
       }}
     >
       <h3 className="text-sm font-semibold">Record expense</h3>
-      <div className="mt-3 grid gap-2 sm:grid-cols-3">
-        <div className="sm:col-span-1">
+      <p className="mt-1 text-xs text-nehemiah-text-muted">
+        Choose a category and enter the amount in pesos (numbers only). Posted rows appear in the
+        table below.
+      </p>
+      <div className="mt-3 grid gap-3 sm:grid-cols-3">
+        <label className="block text-sm sm:col-span-1">
+          <span className="font-medium text-nehemiah-text">Category</span>
           <select
-            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             aria-label="Expense category"
@@ -89,27 +94,45 @@ export function RecordExpenseForm({ onSaved }: { onSaved?: () => void }) {
               placeholder="Custom category"
             />
           ) : null}
+        </label>
+        <label className="block text-sm">
+          <span className="font-medium text-nehemiah-text">Amount (₱)</span>
+          <input
+            type="number"
+            min={0.01}
+            step="0.01"
+            required
+            className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            placeholder="e.g. 1500"
+            inputMode="decimal"
+          />
+        </label>
+        <div className="flex items-end">
+          <button
+            type="submit"
+            disabled={
+              saving ||
+              !amount ||
+              (category === "__custom__" ? !customCategory.trim() : !category.trim())
+            }
+            className="w-full rounded-lg bg-nehemiah-navy px-4 py-2 text-sm font-semibold text-nehemiah-gold disabled:opacity-50"
+          >
+            {saving ? "Saving…" : "Post expense"}
+          </button>
         </div>
-        <input
-          className="rounded-lg border border-slate-200 px-3 py-2 text-sm"
-          value={amount}
-          onChange={(e) => setAmount(e.target.value)}
-          placeholder="Amount (₱)"
-          inputMode="decimal"
-        />
-        <button
-          type="submit"
-          disabled={
-            saving ||
-            !amount ||
-            (category === "__custom__" ? !customCategory.trim() : !category.trim())
-          }
-          className="rounded-lg bg-nehemiah-navy px-4 py-2 text-sm font-semibold text-nehemiah-gold disabled:opacity-50"
-        >
-          {saving ? "Saving…" : "Post expense"}
-        </button>
       </div>
-      {message ? <p className="mt-2 text-xs text-nehemiah-text-muted">{message}</p> : null}
+      {message ? (
+        <p
+          className={`mt-2 text-sm ${
+            message === "Expense posted." ? "text-emerald-800" : "text-red-700"
+          }`}
+          role="status"
+        >
+          {message}
+        </p>
+      ) : null}
     </form>
   );
 }
