@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Phase1PageLayout } from "@/components/phase1/Phase1PageLayout";
+import { ExpenseDeleteButton } from "@/components/phase2/ExpenseDeleteButton";
 import { Phase1Error, Phase1Loading } from "@/components/phase1/Phase1States";
 import { fetchOwnerFinanceLive } from "@/lib/data/owner/fetchOwnerAnalytics";
 import { useOwnerLiveQuery } from "@/hooks/useOwnerLiveQuery";
@@ -13,6 +14,7 @@ function formatKpi(kpi: FinanceKpi) {
 
 export function OwnerFinancePage() {
   const loadState = useOwnerLiveQuery(fetchOwnerFinanceLive, []);
+  const { refetch } = loadState;
   const [branchFilter, setBranchFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "posted" | "pending">("all");
 
@@ -127,12 +129,13 @@ export function OwnerFinancePage() {
                       <th className="py-2">Category</th>
                       <th className="py-2">Amount</th>
                       <th className="py-2">Status</th>
+                      <th className="py-2 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredExpenses.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="py-8 text-center text-nehemiah-text-muted">
+                        <td colSpan={6} className="py-8 text-center text-nehemiah-text-muted">
                           No expenses match filters.
                         </td>
                       </tr>
@@ -156,6 +159,9 @@ export function OwnerFinancePage() {
                             >
                               {row.status}
                             </span>
+                          </td>
+                          <td className="py-2 text-right">
+                            <ExpenseDeleteButton expenseId={row.id} onDeleted={refetch} />
                           </td>
                         </tr>
                       ))

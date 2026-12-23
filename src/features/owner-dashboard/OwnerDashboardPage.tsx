@@ -89,7 +89,11 @@ export function OwnerDashboardPage() {
                 onChange={setTab}
               />
 
-              <DashboardInsightPanels active={tab} data={loadState.data} />
+              <DashboardInsightPanels
+                active={tab}
+                data={loadState.data}
+                onExpenseDeleted={loadState.refetch}
+              />
             </div>
 
             <div className="shrink-0 border-t border-nehemiah-border p-3 sm:p-4 xl:w-[320px] xl:border-t-0 xl:border-l xl:pl-0">

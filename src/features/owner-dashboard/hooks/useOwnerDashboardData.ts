@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/app/context/AuthContext";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { fetchOwnerDashboardLive } from "@/lib/data/owner/fetchOwnerAnalytics";
@@ -13,9 +13,10 @@ export type OwnerDashboardLoadState =
 export function useOwnerDashboardData(
   displayName?: string,
   dateRange?: DashboardDateRange,
-): OwnerDashboardLoadState {
+): OwnerDashboardLoadState & { refetch: () => void } {
   const { ownerSelectedBranchId, branches } = useAuth();
   const [state, setState] = useState<OwnerDashboardLoadState>({ status: "loading" });
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const branchScope = useMemo(() => {
     if (!ownerSelectedBranchId) return null;
@@ -55,7 +56,10 @@ export function useOwnerDashboardData(
     dateRange?.start,
     dateRange?.end,
     dateRange?.preset,
+    refreshKey,
   ]);
 
-  return useMemo(() => state, [state]);
+  const refetch = useCallback(() => setRefreshKey((n) => n + 1), []);
+
+  return useMemo(() => ({ ...state, refetch }), [state, refetch]);
 }

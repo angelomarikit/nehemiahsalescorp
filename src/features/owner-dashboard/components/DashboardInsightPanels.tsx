@@ -1,5 +1,6 @@
 import { TopServicesTable } from "@/features/owner-dashboard/components/TopServicesTable";
 import { CategoryDonutPanel } from "@/features/owner-dashboard/components/CategoryDonutPanel";
+import { ExpenseDeleteButton } from "@/components/phase2/ExpenseDeleteButton";
 import { formatPhp } from "@/lib/format/money";
 import type { OwnerDashboardViewModel } from "@/types/ownerDashboard";
 import type { TabKey } from "@/features/owner-dashboard/components/DashboardInsightTabs";
@@ -7,9 +8,11 @@ import type { TabKey } from "@/features/owner-dashboard/components/DashboardInsi
 export function DashboardInsightPanels({
   active,
   data,
+  onExpenseDeleted,
 }: {
   active: TabKey;
   data: OwnerDashboardViewModel;
+  onExpenseDeleted?: () => void;
 }) {
   if (active === "services") {
     return (
@@ -118,6 +121,7 @@ export function DashboardInsightPanels({
             <th className="py-2 pr-4 text-left">Category</th>
             <th className="py-2 text-right">Amount</th>
             <th className="py-2 pl-4 text-left">Status</th>
+            <th className="py-2 text-right">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -128,6 +132,9 @@ export function DashboardInsightPanels({
               <td className="py-2 pr-4">{row.category}</td>
               <td className="py-2 text-right">{formatPhp(row.amount)}</td>
               <td className="py-2 pl-4 capitalize">{row.status}</td>
+              <td className="py-2 text-right">
+                <ExpenseDeleteButton expenseId={row.id} onDeleted={onExpenseDeleted} />
+              </td>
             </tr>
           ))}
         </tbody>

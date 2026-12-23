@@ -2,6 +2,7 @@ import { Phase1PageLayout } from "@/components/phase1/Phase1PageLayout";
 import { Phase1Error } from "@/components/phase1/Phase1States";
 import { LiveTableBlock } from "@/components/phase1/LiveTableBlock";
 import { CompleteTransferForm } from "@/components/phase2/CompleteTransferForm";
+import { ExpensesListTable } from "@/components/phase2/ExpensesListTable";
 import { RecordExpenseForm } from "@/components/phase2/RecordExpenseForm";
 import { CatalogSetupSteps } from "@/components/phase2/CatalogSetupSteps";
 import { AddProductForm } from "@/components/phase2/AddProductForm";
@@ -296,7 +297,7 @@ export function AdminExpensesPage() {
     <Phase1PageLayout pageId="1.20" title="Branch expenses" subtitle="Review and post operating expenses." scopeLabel={ADMIN_SCOPE}>
       <RecordExpenseForm onSaved={() => setRefresh((n) => n + 1)} />
       <div className="mt-4">
-        <LiveTableBlock pageId="1.20" key={refresh} />
+        <ExpensesListTable refreshKey={refresh} />
       </div>
     </Phase1PageLayout>
   );

@@ -53,6 +53,11 @@ export async function recordExpense(params: {
   return { expenseId: data as string, error: null };
 }
 
+export async function deleteExpense(expenseId: string): Promise<{ error: string | null }> {
+  const { error } = await rpc().rpc("delete_expense", { p_expense_id: expenseId });
+  return { error: error?.message ?? null };
+}
+
 export async function completeStockTransfer(refCode: string): Promise<{ error: string | null }> {
   const { error } = await rpc().rpc("complete_stock_transfer", { p_ref_code: refCode });
   return { error: error?.message ?? null };

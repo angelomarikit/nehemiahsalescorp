@@ -34,6 +34,15 @@ describe("go-live migration contract", () => {
     expect(rules).toContain("post_payroll_run");
   });
 
+  it("defines delete_expense migration", () => {
+    const sql = readFileSync(
+      resolve(process.cwd(), "supabase/migrations/20251223130000_delete_expense.sql"),
+      "utf8",
+    );
+    expect(sql).toContain("delete_expense");
+    expect(sql).toContain("branch not allowed");
+  });
+
   it("record_expense fix coalesces null expense date", () => {
     const sql = readFileSync(recordExpenseFixPath, "utf8");
     expect(sql).toContain("coalesce(p_expense_date, current_date)");
