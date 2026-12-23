@@ -106,10 +106,61 @@ describe("evaluateRouteAccess", () => {
     expect(check("/pos", staffWithPos)).toEqual({ allowed: true });
   });
 
-  it("allows branch admin on admin and shared routes", () => {
+  it("allows full campus branch admin on admin and shared routes", () => {
     expect(check("/admin/dashboard", adminSession)).toEqual({ allowed: true });
     expect(check("/pos", adminSession)).toEqual({ allowed: true });
     expect(check("/services", adminSession)).toEqual({ allowed: true });
+    expect(check("/admin/staff", adminSession)).toEqual({ allowed: true });
+  });
+
+  const suppliesAdmin: AuthSessionState = {
+    userId: "supplies-1",
+    email: "supplies@example.com",
+    isOwner: false,
+    memberships: [
+      {
+        branchId: "branch-supplies",
+        role: "branch_admin",
+        isActive: true,
+        permissions: { adminNav: "supplies" },
+      },
+    ],
+  };
+
+  const productionAdmin: AuthSessionState = {
+    userId: "production-1",
+    email: "production@example.com",
+    isOwner: false,
+    memberships: [
+      {
+        branchId: "branch-production",
+        role: "branch_admin",
+        isActive: true,
+        permissions: { adminNav: "production" },
+      },
+    ],
+  };
+
+  it("supplies main admin has trimmed routes", () => {
+    expect(check("/admin/inventory", suppliesAdmin)).toEqual({ allowed: true });
+    expect(check("/admin/expenses", suppliesAdmin)).toEqual({ allowed: true });
+    expect(check("/admin/transfers", suppliesAdmin)).toEqual({
+      allowed: false,
+      reason: "wrong_role",
+    });
+    expect(check("/services", suppliesAdmin)).toEqual({
+      allowed: false,
+      reason: "wrong_role",
+    });
+  });
+
+  it("production main admin has services and transfers", () => {
+    expect(check("/services", productionAdmin)).toEqual({ allowed: true });
+    expect(check("/admin/transfers", productionAdmin)).toEqual({ allowed: true });
+    expect(check("/admin/products", productionAdmin)).toEqual({
+      allowed: false,
+      reason: "wrong_role",
+    });
   });
 
   it("allows all staff on services catalog", () => {

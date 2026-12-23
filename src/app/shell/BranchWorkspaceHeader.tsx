@@ -23,7 +23,7 @@ export function BranchWorkspaceHeader() {
           </p>
           <p className="mt-1 text-xs text-nehemiah-text-muted">
             {scopeMode === "all_branches"
-              ? "Data is consolidated across NVSU Bayombong and NVSU Bambang."
+              ? "Data is consolidated across NVSU BAYOMBONG and NVSU BAMBANG."
               : "Actions apply to this branch only."}
           </p>
         </div>

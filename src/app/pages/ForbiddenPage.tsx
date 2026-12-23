@@ -9,11 +9,11 @@ const REASON_COPY: Record<AccessDenialReason, string> = {
   unauthenticated: "You must sign in to continue.",
   wrong_role: "This area is for a different role. Super Admin uses /owner; branch admin uses /admin; staff uses /staff.",
   owner_branch_required:
-    "Choose Bayombong or Bambang in the Operational branch bar at the top, then open POS or Job Orders again. Services & materials does not require a branch.",
+    "Choose NVSU BAYOMBONG or NVSU BAMBANG in the Operational branch bar at the top, then open POS or Job Orders again. Services & materials does not require a branch.",
   staff_permission_required:
     "Your staff account does not have permission for this operation. Ask your branch admin to enable POS or jobs on your membership.",
   no_active_membership:
-    "Your account has no active branch membership. Contact the owner to assign Bayombong or Bambang.",
+    "Your account has no active branch membership. Contact the owner to assign a branch.",
 };
 
 export function ForbiddenPage() {

@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/app/context/AuthContext";
 import { isOperationalRoute, isOwnerAnalyticsRoute } from "@/lib/auth/branchScope";
-import { branchLocationLabel } from "@/lib/data/branches";
+import { branchLocationLabel, displayBranchName } from "@/lib/data/branches";
 
 export function OwnerTopBar({ onSignOut }: { onSignOut: () => void }) {
   const location = useLocation();
@@ -11,8 +11,6 @@ export function OwnerTopBar({ onSignOut }: { onSignOut: () => void }) {
   const needsOpsBranch = isOperationalRoute(location.pathname);
   const email = session?.email ?? "";
   const shortUser = email.split("@")[0]?.replace(/\./g, " ") ?? "Owner";
-
-  const shortBranchName = (name: string) => name.replace(/^NVSU\s+/i, "").trim() || name;
 
   return (
     <header className="relative z-10 border-b border-nehemiah-gold/25 bg-nehemiah-navy text-white shadow-lg">
@@ -25,7 +23,7 @@ export function OwnerTopBar({ onSignOut }: { onSignOut: () => void }) {
             {onAnalytics ? (
               <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-white/90">
                 {ownerSelectedBranchId
-                  ? shortBranchName(
+                  ? displayBranchName(
                       branches.find((b) => b.id === ownerSelectedBranchId)?.name ?? "Branch",
                     )
                   : "All branches"}
@@ -42,7 +40,7 @@ export function OwnerTopBar({ onSignOut }: { onSignOut: () => void }) {
                 <>
                   Dashboard scoped to{" "}
                   <span className="font-medium text-white">
-                    {shortBranchName(
+                    {displayBranchName(
                       branches.find((b) => b.id === ownerSelectedBranchId)?.name ?? "branch",
                     )}
                   </span>
@@ -52,7 +50,7 @@ export function OwnerTopBar({ onSignOut }: { onSignOut: () => void }) {
                 <>
                   Comparing{" "}
                   <span className="font-medium text-white">
-                    {branches.map((b) => shortBranchName(b.name)).join(" & ") || "branches"}
+                    {branches.map((b) => displayBranchName(b.name)).join(" & ") || "branches"}
                   </span>
                   .{" "}
                   <Link
@@ -105,7 +103,7 @@ export function OwnerTopBar({ onSignOut }: { onSignOut: () => void }) {
                         : "text-white/70 hover:bg-white/10 hover:text-white"
                     }`}
                   >
-                    <span className="block">{shortBranchName(branch.name)}</span>
+                    <span className="block">{displayBranchName(branch.name)}</span>
                     <span
                       className={`mt-0.5 block text-[10px] font-normal ${
                         selected ? "text-nehemiah-navy/70" : "text-white/45"

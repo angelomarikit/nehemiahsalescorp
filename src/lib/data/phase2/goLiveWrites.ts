@@ -67,7 +67,7 @@ export async function ownerAssignMembership(params: {
   userId: string;
   branchId: string;
   role: "branch_admin" | "staff";
-  permissions?: Record<string, boolean>;
+  permissions?: Record<string, unknown>;
 }): Promise<{ membershipId: string | null; error: string | null }> {
   const { data, error } = await rpc().rpc("owner_assign_membership", {
     p_user_id: params.userId,

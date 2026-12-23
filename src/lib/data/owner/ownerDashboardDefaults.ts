@@ -1,15 +1,12 @@
 import type { DashboardDateRange, OwnerDashboardViewModel } from "@/types/ownerDashboard";
 import { currentMonthDateRange } from "@/lib/data/owner/ownerDateRange";
+import { displayBranchName } from "@/lib/data/branches";
 
 function greetingForHour(): string {
   const h = new Date().getHours();
   if (h < 12) return "Good morning";
   if (h < 18) return "Good afternoon";
   return "Good evening";
-}
-
-function shortBranchLabel(name: string): string {
-  return name.replace(/^NVSU\s+/i, "").trim() || name;
 }
 
 export type OwnerDashboardBranchScope = {
@@ -24,7 +21,7 @@ export function emptyOwnerDashboard(
   dateRange: DashboardDateRange = currentMonthDateRange(),
 ): OwnerDashboardViewModel {
   const name = displayName?.trim() ? displayName : "Owner";
-  const branchLabel = branchScope ? shortBranchLabel(branchScope.branchName) : null;
+  const branchLabel = branchScope ? displayBranchName(branchScope.branchName) : null;
   const neutralKpi = (id: string, label: string, format: "currency" | "count") => ({
     id,
     label,

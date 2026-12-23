@@ -1,3 +1,7 @@
+import {
+  adminNavProfileForSession,
+  branchAdminMayAccessPath,
+} from "@/lib/auth/adminNavProfile";
 import type { AuthSessionState, StaffPermissions } from "@/types/domain";
 
 export type RouteZone =
@@ -110,7 +114,11 @@ export function evaluateRouteAccess(input: RouteAccessInput): {
 
   if (zone === "admin") {
     if (roles.has("branch_admin")) {
-      return { allowed: true };
+      const profile = adminNavProfileForSession(session.memberships);
+      if (branchAdminMayAccessPath(profile, pathname)) {
+        return { allowed: true };
+      }
+      return { allowed: false, reason: "wrong_role" };
     }
     return { allowed: false, reason: "wrong_role" };
   }
@@ -124,7 +132,11 @@ export function evaluateRouteAccess(input: RouteAccessInput): {
 
   if (zone === "shared_ops") {
     if (roles.has("branch_admin")) {
-      return { allowed: true };
+      const profile = adminNavProfileForSession(session.memberships);
+      if (branchAdminMayAccessPath(profile, pathname)) {
+        return { allowed: true };
+      }
+      return { allowed: false, reason: "wrong_role" };
     }
     if (roles.has("staff")) {
       const branchId = memberships.find((m) => m.role === "staff")?.branchId ?? null;

@@ -1,3 +1,4 @@
+import { displayBranchName } from "@/lib/data/branches";
 import { getRelationalSupabase } from "@/lib/supabase/relationalClient";
 import { fetchOwnerBranchSummary } from "@/lib/data/ownerBranchSummary";
 import {
@@ -74,7 +75,7 @@ async function branchOptions() {
   const { data } = await supabase.from("branches").select("code, name").eq("is_active", true);
   return [
     { code: "all", label: "All branches" },
-    ...(data ?? []).map((b) => ({ code: b.code, label: b.name })),
+    ...(data ?? []).map((b) => ({ code: b.code, label: displayBranchName(b.name) })),
   ];
 }
 
@@ -86,7 +87,9 @@ export async function fetchOwnerDashboardLive(
   const base = emptyOwnerDashboard(displayName, branchScope ?? null, dateRange);
   const supabase = getRelationalSupabase();
   const branchId = branchScope?.branchId ?? null;
-  const branchShort = branchScope?.branchName.replace(/^NVSU\s+/i, "").trim();
+  const branchShort = branchScope?.branchName
+    ? displayBranchName(branchScope.branchName)
+    : undefined;
   const { startAt, endAt, startDate, endDate } = periodBounds(dateRange);
   let branchesLive = false;
 
@@ -491,7 +494,7 @@ export async function fetchOwnerInventoryLive(): Promise<{
     branches.push({
       branchCode: branch.code,
       branchId: branch.id,
-      branchName: branch.name,
+      branchName: displayBranchName(branch.name),
       totalSkus: rows.length,
       lowStockCount,
       inventoryValuePreview: inventoryValue,

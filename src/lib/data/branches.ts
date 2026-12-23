@@ -9,10 +9,36 @@ export type LiveBranchRow = Database["public"]["Tables"]["branches"]["Row"] & {
 const BRANCH_LOCATION: Record<string, string> = {
   "NVSU-BAYOMBONG": "Bayombong, Nueva Vizcaya",
   "NVSU-BAMBANG": "Bambang, Nueva Vizcaya",
+  "NEHEMIAH-SUPPLIES-MAIN": "Supplies hub",
+  "NEHEMIAH-PRODUCTION-MAIN": "Production hub",
 };
 
 export function branchLocationLabel(code: string): string {
   return BRANCH_LOCATION[code] ?? "Location not configured";
+}
+
+/** Use `branches.name` from the API when available; this maps stable codes for tables/RPC labels. */
+export function branchNameFromCode(code: string): string {
+  const known: Record<string, string> = {
+    "NVSU-BAYOMBONG": "NVSU BAYOMBONG",
+    "NVSU-BAMBANG": "NVSU BAMBANG",
+    "NEHEMIAH-SUPPLIES-MAIN": "Supplies Main",
+    "NEHEMIAH-PRODUCTION-MAIN": "Production Main",
+  };
+  if (known[code]) return known[code];
+  if (code.startsWith("NVSU-")) {
+    return `NVSU ${code.slice("NVSU-".length).replace(/-/g, " ")}`;
+  }
+  return code.replace(/-/g, " ");
+}
+
+/** Single place for branch title casing (DB name is source of truth). */
+export function displayBranchName(name: string): string {
+  const trimmed = name.trim();
+  if (!trimmed) return name;
+  if (/^nvsu\s+bayombong$/i.test(trimmed)) return "NVSU BAYOMBONG";
+  if (/^nvsu\s+bambang$/i.test(trimmed)) return "NVSU BAMBANG";
+  return trimmed;
 }
 
 export async function fetchActiveBranchesWithCounts(): Promise<LiveBranchRow[]> {

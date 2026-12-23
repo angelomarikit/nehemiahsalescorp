@@ -1,3 +1,4 @@
+import { parseAdminNavProfile } from "@/lib/auth/adminNavProfile";
 import type { StaffPermissions } from "@/types/domain";
 import type { Database } from "@/types/database";
 import { getSupabaseClient } from "@/lib/supabase/client";
@@ -10,10 +11,12 @@ function parseStaffPermissions(value: unknown): StaffPermissions {
     return {};
   }
   const record = value as Record<string, unknown>;
+  const adminNav = parseAdminNavProfile(record.adminNav);
   return {
     pos: record.pos === true,
     jobs: record.jobs === true,
     catalog: record.catalog === true,
+    adminNav: record.adminNav !== undefined ? adminNav : undefined,
   };
 }
 

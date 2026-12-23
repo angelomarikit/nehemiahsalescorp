@@ -13,7 +13,8 @@
     "progress": "vitest run src/progress/emit-report.test.ts",
     "supabase:check": "node scripts/check-supabase.mjs",
     "smoke:inventory": "node scripts/smoke-pos-inventory.mjs",
-    "provision:branch-users": "node scripts/provision-four-branch-users.mjs"
+    "provision:branch-users": "node scripts/provision-four-branch-users.mjs",
+    "provision:main-branch-users": "node scripts/provision-main-branch-users.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.1",

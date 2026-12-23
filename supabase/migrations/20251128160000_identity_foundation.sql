@@ -49,8 +49,8 @@ create index if not exists branch_memberships_branch_id_idx on public.branch_mem
 
 insert into public.branches (code, name)
 values
-  ('NVSU-BAYOMBONG', 'NVSU Bayombong'),
-  ('NVSU-BAMBANG', 'NVSU Bambang')
+  ('NVSU-BAYOMBONG', 'NVSU BAYOMBONG'),
+  ('NVSU-BAMBANG', 'NVSU BAMBANG')
 on conflict (code) do nothing;
 
 create or replace function public.set_updated_at()

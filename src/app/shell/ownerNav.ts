@@ -17,7 +17,7 @@ export type OwnerNavSection = {
 export const OWNER_SIDEBAR_NAV: OwnerNavSection[] = [
   {
     title: "All branches",
-    hint: "Progress and comparison across Bayombong & Bambang",
+    hint: "Progress and comparison across NVSU BAYOMBONG & BAMBANG",
     items: [
       { label: "Dashboard", to: "/owner/dashboard", pageId: "1.01" },
       { label: "Branches", to: "/owner/branches", pageId: "1.02" },

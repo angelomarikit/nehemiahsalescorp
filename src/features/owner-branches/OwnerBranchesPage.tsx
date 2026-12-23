@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Phase1PageLayout } from "@/components/phase1/Phase1PageLayout";
 import { Phase1Loading } from "@/components/phase1/Phase1States";
 import { useAuth } from "@/app/context/AuthContext";
-import { branchLocationLabel, type LiveBranchRow } from "@/lib/data/branches";
+import { branchLocationLabel, displayBranchName, type LiveBranchRow } from "@/lib/data/branches";
 import { fetchOwnerBranchSummary, type OwnerBranchSummaryRow } from "@/lib/data/ownerBranchSummary";
 import { useOwnerBranchesLive } from "@/features/owner-branches/useOwnerBranchesLive";
 import { formatPhp } from "@/lib/format/money";
@@ -22,7 +22,9 @@ function BranchCard({
           <p className="text-xs font-medium uppercase tracking-wide text-nehemiah-text-muted">
             {branch.code}
           </p>
-          <h3 className="mt-1 text-lg font-semibold text-nehemiah-text">{branch.name}</h3>
+          <h3 className="mt-1 text-lg font-semibold text-nehemiah-text">
+            {displayBranchName(branch.name)}
+          </h3>
           <p className="text-sm text-nehemiah-text-muted">
             {branchLocationLabel(branch.code)}
           </p>
@@ -81,10 +83,10 @@ export function OwnerBranchesPage() {
       pageId="1.02"
       scopeLabel="Super Admin · all branches"
       title="Branches"
-      subtitle="Bayombong and Bambang locations."
+      subtitle="NVSU BAYOMBONG and NVSU BAMBANG campus branches."
     >
       {loadState.status === "loading" ? (
-        <Phase1Loading variant="card" label="Loading branches" sublabel="Bayombong & Bambang" />
+        <Phase1Loading variant="card" label="Loading branches" sublabel="NVSU BAYOMBONG & BAMBANG" />
       ) : null}
 
       {loadState.status === "empty" ? (

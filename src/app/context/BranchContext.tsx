@@ -2,6 +2,7 @@ import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { useAuth } from "@/app/context/AuthContext";
 import { isOperationalRoute, isOwnerAnalyticsRoute } from "@/lib/auth/branchScope";
+import { displayBranchName } from "@/lib/data/branches";
 
 type BranchContextValue = {
   activeBranchId: string | null;
@@ -31,7 +32,7 @@ export function BranchProvider({ children }: { children: ReactNode }) {
           return {
             activeBranchId: branch?.id ?? ownerSelectedBranchId,
             activeBranchLabel: branch
-              ? `Dashboard · ${branch.name.replace(/^NVSU\s+/i, "").trim() || branch.name}`
+              ? `Dashboard · ${displayBranchName(branch.name)}`
               : "Single branch",
             scopeMode: "single_branch",
           };
@@ -47,7 +48,7 @@ export function BranchProvider({ children }: { children: ReactNode }) {
         const branch = branches.find((b) => b.id === ownerSelectedBranchId) ?? null;
         return {
           activeBranchId: branch?.id ?? ownerSelectedBranchId,
-          activeBranchLabel: branch ? `Acting as · ${branch.name}` : "Operational branch",
+          activeBranchLabel: branch ? `Acting as · ${displayBranchName(branch.name)}` : "Operational branch",
           scopeMode: "single_branch",
         };
       }
@@ -67,7 +68,7 @@ export function BranchProvider({ children }: { children: ReactNode }) {
 
     return {
       activeBranchId: branch?.id ?? membership?.branchId ?? null,
-      activeBranchLabel: branch ? `${role} · ${branch.name}` : role,
+      activeBranchLabel: branch ? `${role} · ${displayBranchName(branch.name)}` : role,
       scopeMode: "single_branch",
     };
   }, [session, branches, ownerSelectedBranchId, location.pathname]);

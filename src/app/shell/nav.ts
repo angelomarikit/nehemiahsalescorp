@@ -1,3 +1,4 @@
+import { primaryBranchAdminMembership, type AdminNavProfile } from "@/lib/auth/adminNavProfile";
 import type { AuthSessionState } from "@/types/domain";
 
 export type NavItem = {
@@ -41,12 +42,13 @@ export function navigationForSession(session: AuthSessionState): NavItem[] {
   }
 
   if (primary.role === "branch_admin") {
+    const profile = primaryBranchAdminMembership(session.memberships)?.permissions.adminNav ?? "full";
     const staff = session.memberships.find((m) => m.role === "staff" && m.isActive);
     const tail: NavItem[] = [];
-    if (staff?.permissions.jobs) {
+    if (profile === "full" && staff?.permissions.jobs) {
       tail.push({ label: "Jobs", to: "/jobs", pageId: "1.18" });
     }
-    return [...adminNav, ...tail];
+    return [...adminNavForProfile(profile), ...tail];
   }
 
   return staffPrimaryNav(session);
@@ -64,7 +66,7 @@ const ownerNav: NavItem[] = [
   { label: "Settings", to: "/owner/settings", pageId: "1.11" },
 ];
 
-const adminNav: NavItem[] = [
+const adminNavFull: NavItem[] = [
   { label: "POS", to: "/pos", pageId: "1.17" },
   { label: "Services", to: "/services", pageId: "1.13" },
   { label: "Dashboard", to: "/admin/dashboard", pageId: "1.12" },
@@ -77,6 +79,38 @@ const adminNav: NavItem[] = [
   { label: "Staff", to: "/admin/staff", pageId: "1.22" },
   { label: "Settings", to: "/admin/settings", pageId: "1.26" },
 ];
+
+const adminNavSupplies: NavItem[] = [
+  { label: "Dashboard", to: "/admin/dashboard", pageId: "1.12" },
+  { label: "Inventory", to: "/admin/inventory", pageId: "1.15" },
+  { label: "POS", to: "/pos", pageId: "1.17" },
+  { label: "Expenses", to: "/admin/expenses", pageId: "1.20" },
+  { label: "Cash closing", to: "/admin/cash-closing", pageId: "1.21" },
+];
+
+const adminNavProduction: NavItem[] = [
+  { label: "POS", to: "/pos", pageId: "1.17" },
+  { label: "Services", to: "/services", pageId: "1.13" },
+  { label: "Dashboard", to: "/admin/dashboard", pageId: "1.12" },
+  { label: "Inventory", to: "/admin/inventory", pageId: "1.15" },
+  { label: "Expenses", to: "/admin/expenses", pageId: "1.20" },
+  { label: "Cash closing", to: "/admin/cash-closing", pageId: "1.21" },
+  { label: "Transfers", to: "/admin/transfers", pageId: "1.16" },
+];
+
+export function adminNavForProfile(profile: AdminNavProfile): NavItem[] {
+  switch (profile) {
+    case "supplies":
+      return adminNavSupplies;
+    case "production":
+      return adminNavProduction;
+    default:
+      return adminNavFull;
+  }
+}
+
+/** @deprecated use adminNavForProfile('full') */
+export const adminNav = adminNavFull;
 
 /** Fallback when no active staff membership row (should not happen in production). */
 const staffNav: NavItem[] = [

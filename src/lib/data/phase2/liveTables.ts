@@ -1,4 +1,5 @@
 import { MSG_LOAD_FAILED } from "@/lib/copy/userFacing";
+import { branchNameFromCode } from "@/lib/data/branches";
 import {
   fetchInventoryByIds,
   formatProductLinkLabel,
@@ -145,8 +146,8 @@ async function transfersTable(branchId: BranchScope): Promise<Phase1Table> {
     columns: ["Ref", "From", "To", "Status"],
     rows: rows.map((r) => [
       r.ref_code,
-      r.from_branch?.code?.replace("NVSU-", "") ?? "—",
-      r.to_branch?.code?.replace("NVSU-", "") ?? "—",
+      r.from_branch?.code ? branchNameFromCode(r.from_branch.code) : "—",
+      r.to_branch?.code ? branchNameFromCode(r.to_branch.code) : "—",
       r.status.replace("_", " "),
     ]),
   };
