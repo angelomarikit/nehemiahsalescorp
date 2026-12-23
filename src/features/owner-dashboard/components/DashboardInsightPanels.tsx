@@ -1,6 +1,6 @@
 import { TopServicesTable } from "@/features/owner-dashboard/components/TopServicesTable";
 import { CategoryDonutPanel } from "@/features/owner-dashboard/components/CategoryDonutPanel";
-import { ExpenseDeleteButton } from "@/components/phase2/ExpenseDeleteButton";
+import { ExpenseRowActions } from "@/components/phase2/ExpenseRowActions";
 import { formatPhp } from "@/lib/format/money";
 import type { OwnerDashboardViewModel } from "@/types/ownerDashboard";
 import type { TabKey } from "@/features/owner-dashboard/components/DashboardInsightTabs";
@@ -133,7 +133,15 @@ export function DashboardInsightPanels({
               <td className="py-2 text-right">{formatPhp(row.amount)}</td>
               <td className="py-2 pl-4 capitalize">{row.status}</td>
               <td className="py-2 text-right">
-                <ExpenseDeleteButton expenseId={row.id} onDeleted={onExpenseDeleted} />
+                <ExpenseRowActions
+                  expense={{
+                    id: row.id,
+                    category: row.category,
+                    amount: row.amount,
+                    expense_date: row.date,
+                  }}
+                  onChanged={onExpenseDeleted}
+                />
               </td>
             </tr>
           ))}

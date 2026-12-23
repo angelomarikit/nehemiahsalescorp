@@ -43,6 +43,15 @@ describe("go-live migration contract", () => {
     expect(sql).toContain("branch not allowed");
   });
 
+  it("defines update_expense migration", () => {
+    const sql = readFileSync(
+      resolve(process.cwd(), "supabase/migrations/20251223140000_update_expense.sql"),
+      "utf8",
+    );
+    expect(sql).toContain("update_expense");
+    expect(sql).toContain("branch not allowed");
+  });
+
   it("record_expense fix coalesces null expense date", () => {
     const sql = readFileSync(recordExpenseFixPath, "utf8");
     expect(sql).toContain("coalesce(p_expense_date, current_date)");

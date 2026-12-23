@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Phase1PageLayout } from "@/components/phase1/Phase1PageLayout";
-import { ExpenseDeleteButton } from "@/components/phase2/ExpenseDeleteButton";
+import { ExpenseRowActions } from "@/components/phase2/ExpenseRowActions";
 import { Phase1Error, Phase1Loading } from "@/components/phase1/Phase1States";
 import { fetchOwnerFinanceLive } from "@/lib/data/owner/fetchOwnerAnalytics";
 import { useOwnerLiveQuery } from "@/hooks/useOwnerLiveQuery";
@@ -161,7 +161,15 @@ export function OwnerFinancePage() {
                             </span>
                           </td>
                           <td className="py-2 text-right">
-                            <ExpenseDeleteButton expenseId={row.id} onDeleted={refetch} />
+                            <ExpenseRowActions
+                              expense={{
+                                id: row.id,
+                                category: row.category,
+                                amount: row.amount,
+                                expense_date: row.date,
+                              }}
+                              onChanged={refetch}
+                            />
                           </td>
                         </tr>
                       ))

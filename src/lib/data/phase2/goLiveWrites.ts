@@ -58,6 +58,21 @@ export async function deleteExpense(expenseId: string): Promise<{ error: string 
   return { error: error?.message ?? null };
 }
 
+export async function updateExpense(params: {
+  expenseId: string;
+  category: string;
+  amount: number;
+  expenseDate?: string;
+}): Promise<{ error: string | null }> {
+  const { error } = await rpc().rpc("update_expense", {
+    p_expense_id: params.expenseId,
+    p_category: params.category,
+    p_amount: params.amount,
+    p_expense_date: params.expenseDate ?? null,
+  });
+  return { error: error?.message ?? null };
+}
+
 export async function completeStockTransfer(refCode: string): Promise<{ error: string | null }> {
   const { error } = await rpc().rpc("complete_stock_transfer", { p_ref_code: refCode });
   return { error: error?.message ?? null };

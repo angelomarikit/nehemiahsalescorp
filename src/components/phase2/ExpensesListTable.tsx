@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Phase1Empty, Phase1Error, Phase1Loading } from "@/components/phase1/Phase1States";
-import { ExpenseDeleteButton } from "@/components/phase2/ExpenseDeleteButton";
+import { ExpenseRowActions } from "@/components/phase2/ExpenseRowActions";
 import { useAuth } from "@/app/context/AuthContext";
 import { useBranch } from "@/app/context/BranchContext";
 import { resolveQueryBranchId } from "@/lib/data/resolveQueryBranch";
@@ -91,7 +91,15 @@ export function ExpensesListTable({
               <td className="py-2 pr-4">{formatPhp(Number(row.amount))}</td>
               <td className="py-2 pr-4 capitalize">{row.status}</td>
               <td className="py-2 text-right">
-                <ExpenseDeleteButton expenseId={row.id} onDeleted={load} />
+                <ExpenseRowActions
+                  expense={{
+                    id: row.id,
+                    category: row.category,
+                    amount: Number(row.amount),
+                    expense_date: row.expense_date,
+                  }}
+                  onChanged={load}
+                />
               </td>
             </tr>
           ))}
