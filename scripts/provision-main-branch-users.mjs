@@ -48,9 +48,26 @@ if (!url || !serviceKey) {
   process.exit(1);
 }
 
+if (serviceKey === env.VITE_SUPABASE_ANON_KEY) {
+  console.error(
+    "SUPABASE_SERVICE_ROLE_KEY in .env.local is the anon key, not service_role.",
+  );
+  console.error("Run instead: npm run provision:main-branch-users:cli");
+  console.error("(uses your `supabase login` session to fetch the service_role key.)");
+  process.exit(1);
+}
+
 const admin = createClient(url, serviceKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
+
+const { data: probe, error: probeErr } = await admin.auth.admin.listUsers({ page: 1, perPage: 1 });
+if (probeErr) {
+  console.error(`Auth admin API failed (${probeErr.code ?? probeErr.status}): ${probeErr.message}`);
+  console.error("Use the service_role key for this project URL — not the anon key.");
+  process.exit(1);
+}
+void probe;
 
 const USERS = [
   {

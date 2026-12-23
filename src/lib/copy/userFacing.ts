@@ -3,6 +3,16 @@
 export const MSG_SIGNIN_UNAVAILABLE =
   "Sign-in is temporarily unavailable. Please try again later or contact your administrator.";
 
+export const MSG_INVALID_LOGIN =
+  "Email or password is incorrect, or this account has not been created in Supabase yet. Ask your administrator to add the user (Authentication → Users) and link branch membership.";
+
+export function userFacingSignInError(message: string): string {
+  if (/invalid login credentials/i.test(message)) {
+    return MSG_INVALID_LOGIN;
+  }
+  return userFacingError(message);
+}
+
 export const MSG_SERVICE_UNAVAILABLE =
   "We could not reach the server. Please check your connection and try again.";
 

@@ -2,7 +2,11 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/app/context/AuthContext";
 import { resolvePostLoginRedirect } from "@/lib/auth/redirect";
-import { MSG_SIGNIN_UNAVAILABLE, userFacingError } from "@/lib/copy/userFacing";
+import {
+  MSG_SIGNIN_UNAVAILABLE,
+  userFacingError,
+  userFacingSignInError,
+} from "@/lib/copy/userFacing";
 import { Phase1Loading } from "@/components/phase1/Phase1States";
 
 export function LoginPage() {
@@ -55,7 +59,7 @@ export function LoginPage() {
     setSubmitting(false);
 
     if (result.error) {
-      setFormError(result.error);
+      setFormError(userFacingSignInError(result.error));
       return;
     }
 

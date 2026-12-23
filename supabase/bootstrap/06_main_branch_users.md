@@ -1,6 +1,19 @@
 # Supplies & Production main branch admins
 
+If login shows **Invalid login credentials**, the Auth user does not exist yet (or the password is wrong). Create the users first (steps below), then link memberships.
+
 1. Apply migrations: `supabase db push` (creates `NEHEMIAH-SUPPLIES-MAIN` and `NEHEMIAH-PRODUCTION-MAIN`).
+
+### Manual login setup (Dashboard)
+
+Supabase → **Authentication** → **Users** → **Add user** → **Create new user**:
+
+| Email | Password (example) |
+|-------|----------------------|
+| `supplies.main@nehemiahsales.com` | your chosen password |
+| `production.main@nehemiahsales.com` | your chosen password |
+
+Enable **Auto Confirm User**. Then run `06_link_main_branch_users_by_email.sql` in the SQL Editor.
 
 2. **Option A — provision script** (recommended):
 
